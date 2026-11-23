@@ -67,9 +67,9 @@
 //
 // Run the test suite with: asy -noV optics_test.asy
 
-// ============================================================================
+// =============================================================================
 // SECTION 01: PREAMBLE, CONFIG, UNITS, MATH & GEOMETRY PRIMITIVES
-// ============================================================================
+// =============================================================================
 import geometry;
 import graph;
 import math;
@@ -322,7 +322,7 @@ path ensureCCW(path p) {
     return (signedArea(p) < 0) ? reverse(p) : p;
 }
 
-// --- General Path Geometry & Intersection Helpers ---
+// General Path Geometry & Intersection Helpers
 pair lineIntersection(pair p1, pair d1, pair p2, pair d2) {
     real scale = length(d1) * length(d2);
     if (scale <= config.math.eps) return (infinity, infinity);
@@ -347,9 +347,9 @@ pair intersection(path a, path b) {
     return (infinity, infinity);
 }
 
-// ============================================================================
+// =============================================================================
 // SECTION 02: POLARIZATION ALGEBRA
-// ============================================================================
+// =============================================================================
 private
 pair[] fluxTransmissionJones(complex ts, complex tp, real Ts, real Tp) {
     real mag_ts = abs(ts);
@@ -367,7 +367,7 @@ struct Polarization {
     real S2 = 0.0;
     real S3 = 0.0;
 
-    // --- State Queries ---
+    // State Queries
     real intensity() { return S0; }
 
     // Power carried by the s (TE, out-of-plane) and p (TM, in-plane)
@@ -437,7 +437,7 @@ struct Polarization {
         return 0.5 * asin(clamp(S3 / (S0 * p), -1.0, 1.0));
     }
 
-    // --- In-place Transformations ---
+    // In-place Transformations
     void scaleTo(real new_intensity) {
         if (this.S0 > config.math.eps) {
             real factor = new_intensity / this.S0;
@@ -479,9 +479,7 @@ struct Polarization {
         S2 = new_s2;
     }
 
-    // ========================================================================
     // Static Factories
-    // ========================================================================
     // Static Factories
     static Polarization stokes(real s0, real s1, real s2 = 0.0, real s3 = 0.0) {
         Polarization p = new Polarization;
@@ -643,9 +641,9 @@ void applyMirrorPolarization(Polarization pol) {
 // Usage: Ray r = Ray(p, d, pol = 45); // Automatically creates linear polarization at 45 degrees
 Polarization operator cast(real angle) { return Polarization.linear(angle); }
 
-// ============================================================================
+// =============================================================================
 // SECTION 03: CONSTITUTIVE MEDIA & VOLUME PROPERTIES
-// ============================================================================
+// =============================================================================
 // Volume Properties (Medium Components)
 // Anisotropic Boundary Packet & Function Types
 // In struct AnisotropicTransmission:
@@ -1168,9 +1166,9 @@ Medium complexMedium(string name, real n, real kappa, real alpha = 0.0) {
     Materials.ALUMINUM = complexMedium("aluminum", 1.38, 7.62);
 }
 
-// ============================================================================
+// =============================================================================
 // SECTION 04: RAY & ISOTROPIC FRESNEL KERNELS
-// ============================================================================
+// =============================================================================
 // FresnelAmplitudes: unified complex Fresnel kernel (M2)
 // Stores the four complex Fresnel field amplitudes for one planar interface.
 // Produces physically correct results for dielectric transmission, TIR, and
@@ -1261,9 +1259,7 @@ struct FresnelResult {
     bool tir_e = false;
     Medium medium_e;
 
-    // -------------------------------------------------------------------------
     // Helpers
-    // -------------------------------------------------------------------------
     void applyAmplitudes(FresnelAmplitudes fa) {
         this.rs = fa.rs;
         this.rp = fa.rp;
@@ -1424,7 +1420,7 @@ FresnelAmplitudes fresnelAmplitudesKernel(complex n1_in, complex n2_in, real cos
     complex n1sq = n1 * n1;
     complex n2sq = n2 * n2;
 
-    // --- s-polarization (TE) ---
+    // s-polarization (TE)
     complex denom_s = q1 + fa.q2;
     if (abs2(denom_s) > config.math.solver_denominator_eps) {
         fa.rs = (q1 - fa.q2) / denom_s;
@@ -1434,7 +1430,7 @@ FresnelAmplitudes fresnelAmplitudesKernel(complex n1_in, complex n2_in, real cos
         fa.ts = (0.0, 0.0);
     }
 
-    // --- p-polarization (TM) ---
+    // p-polarization (TM)
     complex num_p = n2sq * q1 - n1sq * fa.q2;
     complex denom_p = n2sq * q1 + n1sq * fa.q2;
     if (abs2(denom_p) > config.math.solver_denominator_eps) {
@@ -1445,7 +1441,7 @@ FresnelAmplitudes fresnelAmplitudesKernel(complex n1_in, complex n2_in, real cos
         fa.tp = (0.0, 0.0);
     }
 
-    // --- Component power coefficients and interface-plane net flux ---
+    // Component power coefficients and interface-plane net flux
     fa.Rs = abs2(fa.rs);
     fa.Rp = abs2(fa.rp);
 
@@ -1544,7 +1540,7 @@ struct Ray {
     bool terminated = false;
     int[] ignored_flat_indices = new int[];
     Hit hit = null;
-    path trajectory = nullpath;
+    guide trajectory = nullpath;
     // Polarization state, including both field components and intensity.
     Polarization pol;
     Polarization end_pol = null;
@@ -1824,9 +1820,9 @@ real weightedPower(Polarization pol, real s_power, real p_power) {
 private
 real weightedReflectance(Polarization pol, real Rs, real Rp) { return weightedPower(pol, Rs, Rp); }
 
-// ============================================================================
+// =============================================================================
 // SECTION 05: GRIN INTEGRATOR, SCENE GRAPH & TRACER
-// ============================================================================
+// =============================================================================
 // Pluggable ODE Integrator Engine
 private
 struct GRINStep {
@@ -1852,7 +1848,7 @@ private struct PropagationResult {
     Ray ray;
     bool hit_surface;
     Hit hit;
-    path trajectory;
+    guide trajectory;
 }
 
 struct Interaction {
@@ -1904,7 +1900,7 @@ struct Segment {
     Ray before;
     Ray after;
     bool hit;
-    path traj;
+    guide traj;
 }
 
 private IndexAndGradient
@@ -2112,7 +2108,7 @@ interactionResult(Ray[] rays = new Ray[], int default_index = 0, bool absorbed =
 }
 
 private
-PropagationResult propagationResult(Ray ray, bool hit_surface = false, Hit hit = null, path trajectory = nullpath) {
+PropagationResult propagationResult(Ray ray, bool hit_surface = false, Hit hit = null, guide trajectory = nullpath) {
     PropagationResult res = new PropagationResult;
     res.ray = ray;
     res.hit_surface = hit_surface;
@@ -2597,7 +2593,7 @@ struct Element {
 
         // Recursively flatten children and append their interfaces.
         for (Element child : this.children) {
-            result.append(child.flatten(total_T)); // <-- Native append()
+            result.append(child.flatten(total_T));
         }
         return result;
     }
@@ -3883,9 +3879,9 @@ OpticalSystem operator*(transform t, OpticalSystem sys) {
     return out;
 }
 
-// ============================================================================
+// =============================================================================
 // SECTION 06: INTERFACE & SURFACE PROPERTIES
-// ============================================================================
+// =============================================================================
 // ThinFilmStack: physical multilayer coating via transfer-matrix method (M4)
 // Calculates wavelength- and angle-dependent complex amplitudes for an
 // arbitrary stack of thin dielectric or absorbing layers using the
@@ -4614,9 +4610,9 @@ Property retard(real delta, real fast_axis = 0.0) {
         PropertyStage.Interact);
 }
 
-// ============================================================================
+// =============================================================================
 // SECTION 07: OPTICAL ELEMENTS & BEAM FACTORIES
-// ============================================================================
+// =============================================================================
 // Beam Generator Factories
 struct Beam {
     void operator init() {}
@@ -5503,9 +5499,9 @@ align(Element e, Element from_element, Element to_element, real lambda = config.
     return align(e, from_element.center, to_element.center, lambda, order_index);
 }
 
-// ============================================================================
+// =============================================================================
 // SECTION 08: ANALYSIS & PARAXIAL SOLVERS
-// ============================================================================
+// =============================================================================
 // Unified Optical Imaging & Gaussian Ray Engine (Replaces lines 1358-1488)
 // Cardinal points
 // Struct storing the 6 Gaussian cardinal points, vertices, and focal lengths
@@ -5921,9 +5917,9 @@ ImageResult image(OpticalSystem sys,
     return res;
 }
 
-// ============================================================================
+// =============================================================================
 // SECTION 09: RENDERING, INSETS & DIAGRAM ANNOTATIONS
-// ============================================================================
+// =============================================================================
 // Per-segment overrides shared by ray arrows, polarization markers, and wavefronts.
 struct SegmentRule {
     int[] indices;
@@ -6802,7 +6798,7 @@ real[] sampleSegmentPositions(real L,
 private
 void drawPolarization(picture pic = currentpicture,
                       Ray r,
-                      path traj,
+                      guide traj,
                       int segment_idx = 0,
                       int total_segments = 1,
                       pen p = currentpen,
@@ -6927,7 +6923,7 @@ void drawWavefrontMarker(picture pic = currentpicture,
 private
 void drawWavefront(picture pic = currentpicture,
                    Ray r,
-                   path traj,
+                   guide traj,
                    int segment_idx = 0,
                    int total_segments = 1,
                    pen p = currentpen,
@@ -7372,7 +7368,7 @@ private
 void drawStyledSegment(picture pic = currentpicture,
                        Label L = Label(""),
                        Ray r,
-                       path traj,
+                       guide traj,
                        int segment_idx = 0,
                        int total_segments = 1,
                        pen p = currentpen,
@@ -7615,7 +7611,7 @@ struct Renderer {
         if (segs.length == 0 && brs.length == 0) return;
         for (int i = 0; i < segs.length; ++i) {
             Segment s = segs[i];
-            path tr = s.traj;
+            guide tr = s.traj;
             real L_tr = arclength(tr);
             bool is_first = (i == 0);
             bool is_last = (i == segs.length - 1);
@@ -8105,9 +8101,7 @@ void drawAxis(picture pic = currentpicture,
     if (segs.length == 0) return;
     int n_segs = segs.length;
 
-    // -------------------------------------------------------------------------
     // A. ENTRANCE EXTENSION (Before front vertex V1)
-    // -------------------------------------------------------------------------
     if (before == infinity || before == -infinity) {
         // Extend to viewport edge before the first element
         drawClippedRay(pic, V1, -axis0, margin, p, new ResolvedArrow, false, true);
@@ -8117,17 +8111,13 @@ void drawAxis(picture pic = currentpicture,
     }
     // If isnan(before): do nothing! Starts strictly at V1.
 
-    // -------------------------------------------------------------------------
     // B. INTERNAL PROPAGATION (Between V1 and V2 through all lenses & mirrors)
-    // -------------------------------------------------------------------------
     // Segments 0 to n_segs - 2 are internal to the system:
     for (int i = 0; i < n_segs - 1; ++i) {
         draw(pic, segs[i].traj, p);
     }
 
-    // -------------------------------------------------------------------------
     // C. EXIT EXTENSION (After rear vertex V2)
-    // -------------------------------------------------------------------------
     Segment last_seg = segs[n_segs - 1];
     pair V2 = last_seg.a; // Rear vertex of the final element
     pair d_exit = unitOr(last_seg.before.d, axis0);
@@ -8492,9 +8482,7 @@ Inset polarizationInset(Polarization pol,
     real I_pol = dop * local_i;
     real min_arrow_size = min_arrow_fraction * orbit_r;
 
-    // =========================================================================
     // 1. STARBURST SPOKES (Unpolarized & Partially Polarized)
-    // =========================================================================
     // Only drawn when there is a significant unpolarized fraction (DoP < 95%)
     if (dop < 0.95 && local_i > config.math.eps) {
         real unpol_r = display_factor * sqrt(local_i);
@@ -8534,9 +8522,7 @@ Inset polarizationInset(Polarization pol,
         }
     }
 
-    // =========================================================================
     // 2. POLARIZED SHAPE (Linear Line or Ellipse)
-    // =========================================================================
     // Condition to avoid double-drawing:
     // - Pure polarized states (dop >= 0.95): always draw the clean line/ellipse.
     // - Partially polarized states (dop < 0.95): ONLY draw if it has non-zero ellipticity
@@ -8578,9 +8564,7 @@ Inset polarizationInset(Polarization pol,
         }
     }
 
-    // =========================================================================
     // 3. READOUT LABEL
-    // =========================================================================
     object[] lines;
     lines.push(object(Label(format("\tiny $I = %#.3f$", local_i))));
     if (dop >= unpol_threshold && dop < 0.999) {
@@ -8919,27 +8903,19 @@ Inset interferenceInset(Ray[] sources,
     real w = r * 1.5;
     real h = r;
 
-    // ========================================================================
     // Header Title & Tag Badge (Sharing the exact same typographical baseline)
-    // ========================================================================
     real y_header = h * 0.85 + ins.title_content_gap;
     drawInsetHeader(title_content, y_header, title, tag, border);
 
-    // ========================================================================
     // 1. Physical Wave Interference Sampling via screenInterference
-    // ========================================================================
     pair probe_center = (!isnan(target.x) && !isnan(target.y)) ? target : screen_center;
     InterferenceProfile prof =
         screenInterference(sources, probe_center, screen_axis, span, vis_lambda, periods, samples, collimated);
     real max_i = prof.max_intensity;
     real[] intensities = prof.intensities;
 
-    // ========================================================================
     // 2. Render Inset: Horizontal vs Vertical Layout
-    // ========================================================================
-    // --------------------------------------------------------------------
     // Standard Position (I(y) on top, Fringes directly UNDER)
-    // --------------------------------------------------------------------
     real plot_half_w = w * 0.75;
     real plot_h = h * 0.70;
     real y_base = h * -0.15; // baseline between graph and fringes
