@@ -192,7 +192,7 @@ real g_grin = 0.1;
 indexProfile grin_prof = new real(pair p, real lambda) { return n0_grin * (1.0 - 0.5 * g_grin ^ 2 * p.y ^ 2); };
 gradientProfile grin_grad = new pair(pair p, real lambda) { return (0.0, -n0_grin * g_grin ^ 2 * p.y); };
 Medium grin_medium = medium("Parabolic GRIN").add(grin(grin_prof, grin_grad));
-Element grin_box = refractiveElement(box((0.0, -20.0), (70.0, 20.0)), grin_medium, Materials.VACUUM);
+Element grin_box = element(box((0.0, -20.0), (70.0, 20.0)), grin_medium, Materials.VACUUM);
 OpticalSystem sys_g_r_i_n = system(grin_box, Materials.VACUUM);
 
 real y0_grin = 1.0;
@@ -328,7 +328,7 @@ write("");
 // ============================================================================
 write("Test Case 10: Malus's Law via Dichroic Absorption");
 Element malus_polarizer =
-    refractiveElement(box((0.0, -10.0), (10.0, 10.0)), medium("Malus Pol").add(dichroic(0.0, 100.0)), Materials.VACUUM);
+    element(box((0.0, -10.0), (10.0, 10.0)), medium("Malus Pol").add(dichroic(0.0, 100.0)), Materials.VACUUM);
 OpticalSystem malus_sys = system(malus_polarizer, Materials.VACUUM);
 
 real theta_pol_deg = 30.0;
@@ -372,7 +372,7 @@ real d1 = 10.0, d2 = 20.0, far_reach = 45.0;
 real n_glass_abs = 1.5;
 real alpha_glass = 0.1 / geometryToUm(d2);
 Medium absorbing_glass = medium("Absorbing Glass", n_glass_abs, alpha = alpha_glass);
-Element glass_block = refractiveElement(box((d1, -10.0), (d1 + d2, 10.0)), absorbing_glass, Materials.VACUUM);
+Element glass_block = element(box((d1, -10.0), (d1 + d2, 10.0)), absorbing_glass, Materials.VACUUM);
 OpticalSystem multi_sys = system(glass_block, Materials.VACUUM);
 
 Ray ray_multi = Ray(p = (0.0, 0.0), d = (1.0, 0.0), medium = Materials.VACUUM);
@@ -524,7 +524,7 @@ real d_slab = 20.0;
 real far_exit = 40.0;
 
 Medium active_medium = medium("Amplifying Gas", 1.0).add(gain(g_amp));
-Element gain_slab = refractiveElement(box((d_entry, -10.0), (d_entry + d_slab, 10.0)), active_medium, Materials.VACUUM);
+Element gain_slab = element(box((d_entry, -10.0), (d_entry + d_slab, 10.0)), active_medium, Materials.VACUUM);
 OpticalSystem amp_sys = system(gain_slab, Materials.VACUUM);
 
 Ray ray_amp = Ray(p = (0.0, 0.0), d = (1.0, 0.0), medium = Materials.VACUUM);
@@ -550,7 +550,7 @@ real theta_B_deg = degrees(atan(n_glass_br / n_air));
 real theta_B_rad = radians(theta_B_deg);
 
 Medium glass_brewster = medium("Brewster Glass", n_glass_br);
-Element brewster_window = refractiveElement(box((0.0, -20.0), (10.0, 20.0)), glass_brewster, Materials.VACUUM);
+Element brewster_window = element(box((0.0, -20.0), (10.0, 20.0)), glass_brewster, Materials.VACUUM);
 OpticalSystem brewster_sys = system(brewster_window, Materials.VACUUM);
 
 Ray ray_p = Ray(p = (-10.0 * cos(theta_B_rad), -10.0 * sin(theta_B_rad)),
@@ -628,7 +628,7 @@ write("Test Case 21: Nested Spatial Containment (Glass Lens in Water Tank)");
 Medium water = medium("Water", 1.333333);
 Medium glass_in_water = medium("Glass", 1.50);
 
-Element water_tank = refractiveElement(box((0.0, -40.0), (200.0, 40.0)), water, Materials.VACUUM);
+Element water_tank = element(box((0.0, -40.0), (200.0, 40.0)), water, Materials.VACUUM);
 Element lens_inside = Lens.biconvex(center = (100.0, 0.0),
                                     angle = 0.0,
                                     R1 = 50.0,
@@ -804,7 +804,7 @@ indexProfile gp = new real(pair p, real lambda) { return n0_g * (1.0 - 0.5 * g_g
 gradientProfile gg = new pair(pair p, real lambda) { return (0.0, -n0_g * g_g ^ 2 * p.y); };
 
 Medium grin_med = medium("Parabolic GRIN").add(grin(gp, gg));
-Element grin_slab = refractiveElement(box((0.0, -10.0), (50.0, 10.0)), grin_med, Materials.VACUUM);
+Element grin_slab = element(box((0.0, -10.0), (50.0, 10.0)), grin_med, Materials.VACUUM);
 OpticalSystem sys_grin_compare = system(grin_slab, Materials.VACUUM);
 
 real y0_test = 0.2;
@@ -852,8 +852,8 @@ Property half_power = property(
     },
     PropertyStage.AfterBoundary);
 path test_boundary = linearBoundary((0, 0), (1, 0), 20);
-Element bare_interface = refractiveElement(test_boundary, medium("test glass", 1.5));
-Element coated_interface = refractiveElement(test_boundary, medium("test glass", 1.5));
+Element bare_interface = element(test_boundary, medium("test glass", 1.5));
+Element coated_interface = element(test_boundary, medium("test glass", 1.5));
 coated_interface.front().add(half_power);
 Ray coating_probe = Ray.angle((-5, 0), 10, Materials.VACUUM);
 real bare_power = system(bare_interface).trace(coating_probe).transmitted(0).intensity();
@@ -1084,7 +1084,7 @@ pair b_right = (L / 2.0, H_base);
 path prism_path = b_left -- b_right -- apex -- cycle;
 
 Medium glass15 = medium("Glass 1.5", 1.50);
-Element prism = refractiveElement(prism_path, glass15, Materials.VACUUM);
+Element prism = element(prism_path, glass15, Materials.VACUUM);
 OpticalSystem prism_sys = system(prism, Materials.VACUUM);
 
 real theta_i = degrees(asin(1.5 * sin(radians(30.0))));
@@ -1113,7 +1113,7 @@ write("");
 // ============================================================================
 write("Test Case 39: TIR Optical Waveguide / Light Pipe");
 path core_path = box((0, -5), (100, 5));
-Element guide = refractiveElement(core_path, medium("Core", 1.50), Materials.VACUUM);
+Element guide = element(core_path, medium("Core", 1.50), Materials.VACUUM);
 OpticalSystem guide_sys = system(guide, Materials.VACUUM);
 
 Ray r_guide = Ray(p = (0.01, 0), d = (cos(radians(25.0)), sin(radians(25.0))), medium = medium("Core", 1.50));
@@ -1146,7 +1146,7 @@ Medium glass_br_41 = medium("Glass", 1.50);
 real theta_B_deg_41 = degrees(atan(1.50 / 1.0));
 
 path boundary_plane = (0, -50) -- (0, 50);
-Element iface = refractiveElement(boundary_plane, Materials.VACUUM, glass_br_41);
+Element iface = element(boundary_plane, Materials.VACUUM, glass_br_41);
 OpticalSystem br_sys = system(iface, Materials.VACUUM);
 
 Ray r_unpol = Ray.toPoint(target = (0, 0),
@@ -1177,7 +1177,7 @@ write("");
 // ============================================================================
 write("Test Case 42: Porro Prism Double-TIR Retroreflector");
 path porro_path = (0, -20) -- (20, 0) -- (0, 20) -- cycle;
-Element porro = refractiveElement(porro_path, medium("Glass", 1.50), Materials.VACUUM);
+Element porro = element(porro_path, medium("Glass", 1.50), Materials.VACUUM);
 OpticalSystem porro_sys = system(porro, Materials.VACUUM);
 
 Ray r_porro = Ray(p = (-10, 8.0), d = (1, 0), medium = Materials.VACUUM);
@@ -1648,7 +1648,7 @@ real L = 50.0;
 real w = 2.0 * tan(radians(theta));
 real h = 2.0;
 path rhomb_path = (0, 0) -- (w * L, h * L) -- (w * L, h * L + L) -- (0, L) -- cycle;
-Element rhomb = refractiveElement(rhomb_path, glass_rhomb);
+Element rhomb = element(rhomb_path, glass_rhomb);
 OpticalSystem rhomb_sys = system(rhomb, Materials.VACUUM);
 // Launch linear 45-deg ray: S = (1, 0, 1, 0)
 Ray r_in = Ray(p = (-20, L / 1.2), d = (1, 0), pol = Polarization.linear(45.0, 1.0));
@@ -1673,7 +1673,7 @@ real u = Tan(22.5);
 real A_c = 1.0 + u * u, B_c = 1.0 + 1.0 / (n_bk7 * n_bk7), C_c = 1.0 / (n_bk7 * n_bk7);
 real theta = aSin(sqrt((B_c + sqrt(B_c * B_c - 4.0 * A_c * C_c)) / (2.0 * A_c)));
 real L = 50.0, w = 2.0 * tan(radians(theta)), h = 2.0;
-Element rhomb = refractiveElement(
+Element rhomb = element(
     (0, 0) -- (w * L, h * L) -- (w * L, h * L + L) -- (0, L) -- cycle, glass_rhomb_unpol);
 OpticalSystem rhomb_sys = system(rhomb, Materials.VACUUM);
 Ray r_unpol_rhomb = Ray(p = (-20, L / 1.2), d = (1, 0), pol = Polarization.unpolarized(1.0));
@@ -1783,7 +1783,7 @@ Medium m_air = medium("Air", n_air);
 Medium m_glass = medium("BK7", n_glass);
 
 path boundary_plane = (0, -50) -- (0, 50);
-Element iface = refractiveElement(boundary_plane, m_air, m_glass);
+Element iface = element(boundary_plane, m_air, m_glass);
 OpticalSystem sys = system(iface, Materials.VACUUM);
 
 real theta_B_deg = degrees(atan(n_glass / n_air)); // ~56.6 deg
@@ -1944,15 +1944,14 @@ assert_near("Absorbed elliptical state keeps DoP = 1",
 assert_near("Absorbed elliptical state keeps azimuth", rg_ellOut.psi(), rg_ell.psi(), 1e-9);
 
 // Through the tracer: linearly polarized ray across an absorbing, index-matched slab
-Element rg_absSlab = refractiveElement(box((10, -10), (20, 10)), rg_absMed, Materials.VACUUM);
+Element rg_absSlab = element(box((10, -10), (20, 10)), rg_absMed, Materials.VACUUM);
 Ray rg_absEnd = system(rg_absSlab).trace(Ray((0, 0), (1, 0), pol = Polarization.linear(30.0, 1.0)), far = 20).last();
 real rg_slab_distance = 10.0;
 real rg_k_slab = rg_alpha * (633.0 * nm_to_um) / (4.0 * pi);
 real rg_R_entry = (rg_k_slab ^ 2) / (4.0 + rg_k_slab ^ 2);
 complex rg_n_abs = rg_absMed.getN((20, 0), (1, 0), 633.0);
 real rg_T_exit = 4.0 * abs2(rg_n_abs) / (rg_n_abs.x * abs2(rg_n_abs + (1.0, 0.0)));
-real rg_slab_transmission = (1.0 - rg_R_entry) * rg_T_exit *
-                            exp(-rg_alpha * geometryToUm(rg_slab_distance));
+real rg_slab_transmission = (1.0 - rg_R_entry) * rg_T_exit * exp(-rg_alpha * geometryToUm(rg_slab_distance));
 assert_near("Traced absorbed ray intensity", rg_absEnd.intensity(), rg_slab_transmission, 1e-9);
 assert_near("Traced absorbed ray DoP", rg_absEnd.pol.dop(), 1.0, 1e-9);
 assert_near("Traced absorbed ray azimuth (30 deg)", degrees(rg_absEnd.pol.psi()), 30.0, 1e-6);
@@ -2038,7 +2037,7 @@ write("");
 // ============================================================================
 write("Test Case 70: Interface energy balance after bulk absorption");
 Medium rg_absGlass = medium("rg abs glass", 1.5, alpha = 2.0 / geometryToUm(10.0));
-Trace rg_tAbs = system(refractiveElement(box((0, -10), (10, 10)), rg_absGlass, Materials.VACUUM)).trace(Ray((-5, 0), (1, 0)));
+Trace rg_tAbs = system(element(box((0, -10), (10, 10)), rg_absGlass, Materials.VACUUM)).trace(Ray((-5, 0), (1, 0)));
 Interaction rg_exitIx = rg_tAbs.interaction(1);
 real rg_alpha_val = 2.0 / geometryToUm(10.0);
 real rg_k_glass = rg_alpha_val * (633.0 * nm_to_um) / (4.0 * pi);
@@ -2062,7 +2061,7 @@ indexProfile rg_gp = new real(pair p, real lambda) { return 1.5 * (1 - 0.5 * 0.0
 gradientProfile rg_gg = new pair(pair p, real lambda) { return (0, -1.5 * 0.01 * p.y); };
 Medium rg_gm = medium("rg absorbing GRIN").add(grin(rg_gp, rg_gg)).add(absorption(0.05 * 9.5 / geometryToUm(9.5)));
 Trace rg_tg =
-    system(refractiveElement(box((0, -20), (10, 20)), rg_gm, Materials.VACUUM)).trace(Ray((0.5, 1), (1, 0), rg_gm), far = 30);
+    system(element(box((0, -20), (10, 20)), rg_gm, Materials.VACUUM)).trace(Ray((0.5, 1), (1, 0), rg_gm), far = 30);
 real rg_arc = arclength(rg_tg.segments()[0].traj);
 Interaction rg_gix = rg_tg.interaction(0);
 assert_true("GRIN trajectory is curved (arc length > 9.5)", rg_arc > 9.5);
@@ -2075,8 +2074,8 @@ assert_near("Trace.last() before the boundary agrees with arrival intensity",
             rg_gix.incident.intensity(),
             1e-6);
 Ray rg_gIncident = rg_gix.incident;
-complex rg_gN1 = rg_gIncident.medium.getN(rg_gIncident.p, rg_gIncident.wave_normal,
-                                          rg_gIncident.lambda, rg_gIncident.pol);
+complex rg_gN1 =
+    rg_gIncident.medium.getN(rg_gIncident.p, rg_gIncident.wave_normal, rg_gIncident.lambda, rg_gIncident.pol);
 real rg_gCosi = abs(dot(unit(rg_gIncident.wave_normal), unit(rg_gix.normal())));
 real rg_gSini = sqrt(max(0.0, 1.0 - rg_gCosi ^ 2));
 complex rg_gQ1 = rg_gN1 * rg_gCosi;
@@ -2085,13 +2084,11 @@ complex rg_gQ2 = sqrt((1.0, 0.0) - rg_gKpar * rg_gKpar);
 if (rg_gQ2.x < 0.0 || (abs(rg_gQ2.x) < 1e-12 && rg_gQ2.y > 0.0)) rg_gQ2 = -rg_gQ2;
 complex rg_gRs = (rg_gQ1 - rg_gQ2) / (rg_gQ1 + rg_gQ2);
 complex rg_gTs = 2.0 * rg_gQ1 / (rg_gQ1 + rg_gQ2);
-complex rg_gRp = (rg_gQ1 - rg_gN1 * rg_gN1 * rg_gQ2) /
-                 (rg_gQ1 + rg_gN1 * rg_gN1 * rg_gQ2);
-complex rg_gTp = 2.0 * rg_gN1 * rg_gQ1 /
-                 (rg_gQ1 + rg_gN1 * rg_gN1 * rg_gQ2);
+complex rg_gRp = (rg_gQ1 - rg_gN1 * rg_gN1 * rg_gQ2) / (rg_gQ1 + rg_gN1 * rg_gN1 * rg_gQ2);
+complex rg_gTp = 2.0 * rg_gN1 * rg_gQ1 / (rg_gQ1 + rg_gN1 * rg_gN1 * rg_gQ2);
 complex rg_gY1p = rg_gQ1 * conj(rg_gN1) / rg_gN1;
-real rg_gExpectedR = (abs2(rg_gRs) * rg_gIncident.pol.sPower() +
-                      abs2(rg_gRp) * rg_gIncident.pol.pPower()) / rg_gIncident.intensity();
+real rg_gExpectedR =
+    (abs2(rg_gRs) * rg_gIncident.pol.sPower() + abs2(rg_gRp) * rg_gIncident.pol.pPower()) / rg_gIncident.intensity();
 real rg_gExpectedT = ((max(0.0, rg_gQ2.x) / rg_gQ1.x * abs2(rg_gTs)) * rg_gIncident.pol.sPower() +
                       (max(0.0, rg_gQ2.x) / rg_gY1p.x * abs2(rg_gTp)) * rg_gIncident.pol.pPower()) /
                      rg_gIncident.intensity();
@@ -2105,7 +2102,7 @@ write("");
 // ============================================================================
 write("Test Case 72: Mirror polarization handedness");
 Trace rg_tm = system(Mirror.flat((10, 0), 180, 10)).trace(Ray((0, 0), (1, 0), pol = Polarization.circular()));
-Trace rg_tdi = system(refractiveElement((10, -10) -- (10, 10), Materials.VACUUM, medium("g", 1.5)))
+Trace rg_tdi = system(element((10, -10) -- (10, 10), Materials.VACUUM, medium("g", 1.5)))
                           .trace(Ray((0, 0), (1, 0), pol = Polarization.circular()));
 assert_near("Mirror: RCP -> LCP (S3 = -1)", rg_tm.reflected(0).pol.S3, -1.0, 1e-9);
 assert_near("Mirror agrees with dielectric normal-incidence handedness flip",
@@ -2154,8 +2151,8 @@ Trace rg_tq = system(Polarizer.QWP((10, 0), 0.0, 20.0)).trace(Ray((0, 5), (1, 0)
 assert_near("QWP(fast 0) is hit by an off-axis horizontal ray", rg_tq.length(), 1.0);
 assert_near("QWP: linear 45 -> circular (|S3| = 1)", abs(rg_tq.last().pol.S3), 1.0, 1e-9);
 assert_near_pair("QWP leaves the ray direction unchanged", rg_tq.last().d, (1, 0), 1e-12);
-    Trace rg_tq2 = system(Polarizer.QWP((10, 0), 0.0, 20.0), Polarizer.QWP((20, 0), 0.0, 20.0))
-                       .trace(Ray((0, 5), (1, 0), pol = Polarization.linear(45.0)));
+Trace rg_tq2 = system(Polarizer.QWP((10, 0), 0.0, 20.0), Polarizer.QWP((20, 0), 0.0, 20.0))
+                   .trace(Ray((0, 5), (1, 0), pol = Polarization.linear(45.0)));
 assert_near("Two QWPs = HWP: linear 45 -> linear -45 (S2 = -1)", rg_tq2.last().pol.S2, -1.0, 1e-9);
 Ray rg_hwp =
     system(Polarizer.HWP((10, 0), 22.5, 20.0)).trace(Ray((0, 0), (1, 0), pol = Polarization.linear(0.0))).last();
@@ -2229,7 +2226,7 @@ write("");
 // stays fully polarized and Stokes power is conserved across the interface
 // ============================================================================
 write("Test Case 77: Fresnel Mueller transmission/reflection invariants");
-Element rg_iface = refractiveElement((0, -50) -- (0, 50), Materials.VACUUM, medium("g", 1.5));
+Element rg_iface = element((0, -50) -- (0, 50), Materials.VACUUM, medium("g", 1.5));
 real[] rg_incs = {0.0, 20.0, 50.0, 70.0, 85.0};
 for (real th : rg_incs) {
     Polarization rg_pin = Polarization.ellipticalFromAngles(30.0, 12.0, 1.0);
@@ -2276,7 +2273,7 @@ write("Test Case 79: GRIN boundary detection with tiny fixed steps");
 indexProfile rg_lin = new real(pair p, real lambda) { return 1.5 + 0.01 * p.y; };
 gradientProfile rg_linG = new pair(pair p, real lambda) { return (0, 0.01); };
 Medium rg_gl = medium("rg linear GRIN").add(grin(rg_lin, rg_linG));
-OpticalSystem rg_thinGrin = system(refractiveElement(box((0, -1), (0.02, 1)), rg_gl, Materials.VACUUM));
+OpticalSystem rg_thinGrin = system(element(box((0, -1), (0.02, 1)), rg_gl, Materials.VACUUM));
 config.physics.grin_solver = GRINSolverType.RK4;
 Trace rg_tTiny = rg_thinGrin.trace(Ray((0.01, 0), (1, 0), rg_gl), ds = 5e-5, far = 1.0);
 config.physics.grin_solver = GRINSolverType.RK45;
@@ -2294,7 +2291,7 @@ Medium rg_axial = medium("rg axial")
                       .add(grin(
                           new real(pair p, real lambda) { return 1.0 + p.x; },
                           new pair(pair p, real lambda) { return (1.0, 0.0); }));
-Trace rg_tAx = system(refractiveElement(box((-1, -1), (0.73, 1)), rg_axial, Materials.VACUUM))
+Trace rg_tAx = system(element(box((-1, -1), (0.73, 1)), rg_axial, Materials.VACUUM))
                    .trace(Ray((0, 0), (1, 0), rg_axial), ds = 0.05);
 assert_near("OPL = integral_0^0.73 (1 + x) dx",
             rg_tAx.interaction(0).incident.opl,
@@ -2333,7 +2330,7 @@ Medium rg_bk7 = medium("rg BK7").add(
     sellmeier(new real[]{1.03961212, 0.231792344, 1.01046945}, new real[]{0.00600069867, 0.0200179144, 103.560653}));
 assert_near("Sellmeier BK7 n_d (587.56 nm)", rg_bk7.n(lambda = 587.5618), 1.51680, 1e-4);
 assert_true("Normal dispersion: n_F(486.1) > n_C(656.3)", rg_bk7.n(lambda = 486.1) > rg_bk7.n(lambda = 656.3));
-Trace rg_tS = system(refractiveElement(box((0, -10), (10, 10)), rg_bk7, Materials.VACUUM)).trace(Ray((-5, 0), dir(10)));
+Trace rg_tS = system(element(box((0, -10), (10, 10)), rg_bk7, Materials.VACUUM)).trace(Ray((-5, 0), dir(10)));
 assert_near("Ray in homogeneous Sellmeier glass is a single straight segment", length(rg_tS.segments()[1].traj), 1.0);
 write("");
 
@@ -2358,7 +2355,7 @@ write("");
 // Test Case 84 (Regression): Hit.entering reports entry into closed elements
 // ============================================================================
 write("Test Case 84: Hit.entering orientation");
-Element rg_box = refractiveElement(box((0, -5), (10, 5)), medium("g", 1.5));
+Element rg_box = element(box((0, -5), (10, 5)), medium("g", 1.5));
 Hit rg_hIn = rg_box.front().intersect(Ray((-5, 0), (1, 0)));
 Hit rg_hOut = rg_box.front().intersect(Ray((5, 0), (1, 0)));
 assert_bool("Ray from outside is entering", rg_hIn.entering, true);
@@ -2369,7 +2366,7 @@ write("");
 // Test Case 85 (Regression): copy(Surface) keeps the precomputed inverse
 // ============================================================================
 write("Test Case 85: Surface copy keeps inverse transform");
-Element rg_shifted = shift(30, 7) * rotate(25) * refractiveElement(box((0, -5), (10, 5)), medium("g", 1.5));
+Element rg_shifted = shift(30, 7) * rotate(25) * element(box((0, -5), (10, 5)), medium("g", 1.5));
 Surface rg_flat = rg_shifted.flatten()[0].surface;
 Surface rg_flatCopy = copy(rg_flat);
 Ray rg_probe = Ray((0, 7), (1, 0));
@@ -2384,7 +2381,7 @@ write("");
 // Test Case 86 (Regression): beam factories inherit the medium at the source
 // ============================================================================
 write("Test Case 86: Beam rays resolve their starting medium");
-OpticalSystem rg_inGlass = system(refractiveElement(box((-10, -10), (10, 10)), medium("g", 1.5)));
+OpticalSystem rg_inGlass = system(element(box((-10, -10), (10, 10)), medium("g", 1.5)));
 Ray[] rg_beam = Beam.parallel((0, -2), (0, 2), 3, (1, 0));
 Trace rg_tb = rg_inGlass.trace(rg_beam[1]);
 assert_near("Beam ray launched inside glass starts in glass", rg_tb.first().medium.n(), 1.5, 1e-12);
@@ -2415,7 +2412,7 @@ mediumResolver rg_resE = new Medium(pair p, Ray r, Medium m1, Medium m2, bool fr
 FresnelResult rg_graze = fresnelIsotropic(Materials.VACUUM, medium("g", 1.5), Ray((-1, 0), dir(89.99)), rg_h, rg_resE);
 assert_true("Grazing incidence: R finite and close to 1", rg_graze.R > 0.99 && rg_graze.R <= 1.0);
 assert_near("Grazing incidence: R + T = 1", rg_graze.R + rg_graze.T, 1.0, 1e-12);
-Trace rg_dark = system(refractiveElement(box((0, -5), (10, 5)), medium("g", 1.5)))
+Trace rg_dark = system(element(box((0, -5), (10, 5)), medium("g", 1.5)))
                     .trace(Ray((-5, 0), (1, 0), pol = Polarization.unpolarized(0.0)));
 assert_near("Zero-intensity ray spawns no children", rg_dark.length(), 0.0);
 OpticalSystem rg_cavity = system(new Element[]{Mirror.flat((0, 0), 0, 10), Mirror.flat((10, 0), 180, 10)});
@@ -2756,7 +2753,7 @@ Polarization p_polarized = Polarization.stokes(1.0, -1.0, 0.0, 0.0);
 pair launch_dir = dir(th_B_deg);
 pair launch_pt = -5.0 * launch_dir;
 Ray r_brewster = Ray(p = launch_pt, d = launch_dir, medium = Materials.VACUUM, pol = p_polarized);
-Element brewster_surface = refractiveElement(linearBoundary((0, 0), (0, 1), 20), glass_brewster, Materials.VACUUM);
+Element brewster_surface = element(linearBoundary((0, 0), (0, 1), 20), glass_brewster, Materials.VACUUM);
 Trace t_brewster = system(brewster_surface).trace(r_brewster);
 // Transmitted ray must carry 100% of incident power (zero reflection)
 Ray trans_B = t_brewster.transmitted(0);
@@ -3029,14 +3026,17 @@ assert_near("Normal incidence air->glass Ts == 0.96", fa_norm_1_15.Ts, 0.96, 1e-
 assert_near("Normal incidence air->glass Rs + Ts == 1", fa_norm_1_15.Rs + fa_norm_1_15.Ts, 1.0, 1e-12);
 assert_near("Normal incidence air->glass Rp + Tp == 1", fa_norm_1_15.Rp + fa_norm_1_15.Tp, 1.0, 1e-12);
 assert_near("Lossless interface conserves tangential wavevector",
-            length(fa_norm_1_15.incident_wavevector.k_parallel -
-                   fa_norm_1_15.transmitted_wavevector.k_parallel), 0.0, 1e-12);
+            length(fa_norm_1_15.incident_wavevector.k_parallel - fa_norm_1_15.transmitted_wavevector.k_parallel),
+            0.0,
+            1e-12);
 assert_near("Lossless interface reflected wave keeps tangential phase",
-            length(fa_norm_1_15.incident_wavevector.k_parallel -
-                   fa_norm_1_15.reflected_wavevector.k_parallel), 0.0, 1e-12);
+            length(fa_norm_1_15.incident_wavevector.k_parallel - fa_norm_1_15.reflected_wavevector.k_parallel),
+            0.0,
+            1e-12);
 assert_near("Reflected normal wavevector reverses incident normal component",
-            abs(fa_norm_1_15.incident_wavevector.k_normal +
-                fa_norm_1_15.reflected_wavevector.k_normal), 0.0, 1e-12);
+            abs(fa_norm_1_15.incident_wavevector.k_normal + fa_norm_1_15.reflected_wavevector.k_normal),
+            0.0,
+            1e-12);
 
 FresnelAmplitudes fa_norm_15_1 = fresnelAmplitudesKernel(1.5, (1.0, 0.0), 1.0);
 assert_near("Normal incidence glass->air rs == +0.2", fa_norm_15_1.rs.x, 0.2, 1e-12);
@@ -3066,10 +3066,8 @@ assert_near("TIR Rs == 1", fa_tir.Rs, 1.0, 1e-12);
 assert_near("TIR Rp == 1", fa_tir.Rp, 1.0, 1e-12);
 assert_near("TIR Ts == 0", fa_tir.Ts, 0.0, 1e-12);
 assert_near("TIR Tp == 0", fa_tir.Tp, 0.0, 1e-12);
-assert_true("TIR outgoing field decays into +normal half-space",
-            fa_tir.transmitted_wavevector.k_normal.y < 0.0);
-assert_true("TIR incident wavevector points into +normal half-space",
-            fa_tir.incident_wavevector.k_normal.x > 0.0);
+assert_true("TIR outgoing field decays into +normal half-space", fa_tir.transmitted_wavevector.k_normal.y < 0.0);
+assert_true("TIR incident wavevector points into +normal half-space", fa_tir.incident_wavevector.k_normal.x > 0.0);
 write("");
 
 // ============================================================================
@@ -3111,10 +3109,8 @@ complex q_abs_out = (1.0, 0.0);
 complex y_abs_inc_p = q_abs_inc * conj(n_abs_inc) / n_abs_inc;
 complex r_abs_s = (q_abs_inc - q_abs_out) / (q_abs_inc + q_abs_out);
 complex t_abs_s = 2.0 * q_abs_inc / (q_abs_inc + q_abs_out);
-complex r_abs_p = (q_abs_inc - n_abs_inc * n_abs_inc * q_abs_out) /
-                  (q_abs_inc + n_abs_inc * n_abs_inc * q_abs_out);
-complex t_abs_p = 2.0 * n_abs_inc * q_abs_inc /
-                  (q_abs_inc + n_abs_inc * n_abs_inc * q_abs_out);
+complex r_abs_p = (q_abs_inc - n_abs_inc * n_abs_inc * q_abs_out) / (q_abs_inc + n_abs_inc * n_abs_inc * q_abs_out);
+complex t_abs_p = 2.0 * n_abs_inc * q_abs_inc / (q_abs_inc + n_abs_inc * n_abs_inc * q_abs_out);
 real t_abs_s_ref = q_abs_out.x / q_abs_inc.x * abs2(t_abs_s);
 real t_abs_p_ref = q_abs_out.x / y_abs_inc_p.x * abs2(t_abs_p);
 real net_abs_s_ref = ((q_abs_inc * (1.0 + r_abs_s) * conj(1.0 - r_abs_s)).x) / q_abs_inc.x;
@@ -3123,10 +3119,15 @@ assert_near("Absorbing incidence s reflectance is |rs|^2", fa_abs_inc.Rs, abs2(r
 assert_near("Absorbing incidence p reflectance is |rp|^2", fa_abs_inc.Rp, abs2(r_abs_p), 1e-12);
 assert_near("Absorbing incidence s transmission uses flux ratio", fa_abs_inc.Ts, t_abs_s_ref, 1e-12);
 assert_near("Absorbing incidence p transmission uses flux ratio", fa_abs_inc.Tp, t_abs_p_ref, 1e-12);
-assert_near("Absorbing incidence s net interface flux includes interference", fa_abs_inc.netFluxS, net_abs_s_ref, 1e-12);
-assert_near("Absorbing incidence p net interface flux includes interference", fa_abs_inc.netFluxP, net_abs_p_ref, 1e-12);
-assert_true("Absorbing incidence is not forced to R + T = 1",
-            abs((fa_abs_inc.Rs + fa_abs_inc.Ts) - 1.0) > 1e-6);
+assert_near("Absorbing incidence s net interface flux includes interference",
+            fa_abs_inc.netFluxS,
+            net_abs_s_ref,
+            1e-12);
+assert_near("Absorbing incidence p net interface flux includes interference",
+            fa_abs_inc.netFluxP,
+            net_abs_p_ref,
+            1e-12);
+assert_true("Absorbing incidence is not forced to R + T = 1", abs((fa_abs_inc.Rs + fa_abs_inc.Ts) - 1.0) > 1e-6);
 
 // Oblique absorbing incidence, both polarizations. Independently reconstruct
 // the boundary fields from tangential E/H continuity and compare component
@@ -3140,57 +3141,75 @@ complex oblique_q2 = sqrt((1.0, 0.0) - oblique_kt * oblique_kt);
 if (oblique_q2.x < 0.0 || (abs(oblique_q2.x) <= 1e-12 && oblique_q2.y > 0.0)) oblique_q2 = -oblique_q2;
 complex oblique_rs = (oblique_q1 - oblique_q2) / (oblique_q1 + oblique_q2);
 complex oblique_ts = 2.0 * oblique_q1 / (oblique_q1 + oblique_q2);
-complex oblique_rp = (oblique_q1 - oblique_n1 * oblique_n1 * oblique_q2) /
-                     (oblique_q1 + oblique_n1 * oblique_n1 * oblique_q2);
-complex oblique_tp = 2.0 * oblique_n1 * oblique_q1 /
-                     (oblique_q1 + oblique_n1 * oblique_n1 * oblique_q2);
+complex oblique_rp =
+    (oblique_q1 - oblique_n1 * oblique_n1 * oblique_q2) / (oblique_q1 + oblique_n1 * oblique_n1 * oblique_q2);
+complex oblique_tp = 2.0 * oblique_n1 * oblique_q1 / (oblique_q1 + oblique_n1 * oblique_n1 * oblique_q2);
 complex oblique_y1p = oblique_q1 * conj(oblique_n1) / oblique_n1;
 complex oblique_y2p = oblique_q2;
 assert_near("Oblique absorbing solver s reflection matches boundary solution",
-            abs(fa_abs_oblique.rs - oblique_rs), 0.0, 1e-12);
+            abs(fa_abs_oblique.rs - oblique_rs),
+            0.0,
+            1e-12);
 assert_near("Oblique absorbing solver s transmission matches boundary solution",
-            abs(fa_abs_oblique.ts - oblique_ts), 0.0, 1e-12);
+            abs(fa_abs_oblique.ts - oblique_ts),
+            0.0,
+            1e-12);
 assert_near("Oblique absorbing solver p reflection matches boundary solution",
-            abs(fa_abs_oblique.rp - oblique_rp), 0.0, 1e-12);
+            abs(fa_abs_oblique.rp - oblique_rp),
+            0.0,
+            1e-12);
 assert_near("Oblique absorbing solver p transmission matches boundary solution",
-            abs(fa_abs_oblique.tp - oblique_tp), 0.0, 1e-12);
+            abs(fa_abs_oblique.tp - oblique_tp),
+            0.0,
+            1e-12);
 assert_near("Incident/reflected/transmitted tangential phase agrees",
-            abs(fa_abs_oblique.incident_wavevector.k_parallel -
-                fa_abs_oblique.reflected_wavevector.k_parallel) +
-            abs(fa_abs_oblique.incident_wavevector.k_parallel -
-                fa_abs_oblique.transmitted_wavevector.k_parallel), 0.0, 1e-12);
+            abs(fa_abs_oblique.incident_wavevector.k_parallel - fa_abs_oblique.reflected_wavevector.k_parallel) +
+                abs(fa_abs_oblique.incident_wavevector.k_parallel - fa_abs_oblique.transmitted_wavevector.k_parallel),
+            0.0,
+            1e-12);
 assert_near("Oblique absorbing s boundary E continuity", abs(1.0 + oblique_rs - oblique_ts), 0.0, 1e-12);
 assert_near("Oblique absorbing s boundary H continuity",
-            abs(oblique_q1 * (1.0 - oblique_rs) - oblique_q2 * oblique_ts), 0.0, 1e-12);
+            abs(oblique_q1 * (1.0 - oblique_rs) - oblique_q2 * oblique_ts),
+            0.0,
+            1e-12);
 complex oblique_cost = oblique_q2 / (1.0, 0.0);
 complex oblique_cosi = oblique_q1 / oblique_n1;
 assert_near("Oblique absorbing p tangential E continuity",
-            abs(oblique_cosi * (1.0 - oblique_rp) - oblique_cost * oblique_tp), 0.0, 1e-12);
+            abs(oblique_cosi * (1.0 - oblique_rp) - oblique_cost * oblique_tp),
+            0.0,
+            1e-12);
 assert_near("Oblique absorbing p tangential H continuity",
-            abs(oblique_n1 * (1.0 + oblique_rp) - oblique_tp), 0.0, 1e-12);
+            abs(oblique_n1 * (1.0 + oblique_rp) - oblique_tp),
+            0.0,
+            1e-12);
 assert_near("Oblique absorbing s flux agrees with independent Poynting ratio",
-            fa_abs_oblique.Ts, max(0.0, oblique_q2.x) / oblique_q1.x * abs2(oblique_ts), 1e-12);
+            fa_abs_oblique.Ts,
+            max(0.0, oblique_q2.x) / oblique_q1.x * abs2(oblique_ts),
+            1e-12);
 assert_near("Oblique absorbing p flux agrees with independent Poynting ratio",
-            fa_abs_oblique.Tp, max(0.0, oblique_y2p.x) / oblique_y1p.x * abs2(oblique_tp), 1e-12);
-real oblique_net_s_ref =
-    (oblique_q1 * (1.0 + oblique_rs) * conj(1.0 - oblique_rs)).x / oblique_q1.x;
-real oblique_net_p_ref =
-    (oblique_y1p * (1.0 - oblique_rp) * conj(1.0 + oblique_rp)).x / oblique_y1p.x;
+            fa_abs_oblique.Tp,
+            max(0.0, oblique_y2p.x) / oblique_y1p.x * abs2(oblique_tp),
+            1e-12);
+real oblique_net_s_ref = (oblique_q1 * (1.0 + oblique_rs) * conj(1.0 - oblique_rs)).x / oblique_q1.x;
+real oblique_net_p_ref = (oblique_y1p * (1.0 - oblique_rp) * conj(1.0 + oblique_rp)).x / oblique_y1p.x;
 assert_near("Oblique source-side s flux includes field interference",
-            fa_abs_oblique.netFluxS, oblique_net_s_ref, 1e-12);
+            fa_abs_oblique.netFluxS,
+            oblique_net_s_ref,
+            1e-12);
 assert_near("Oblique source-side p flux includes field interference",
-            fa_abs_oblique.netFluxP, oblique_net_p_ref, 1e-12);
+            fa_abs_oblique.netFluxP,
+            oblique_net_p_ref,
+            1e-12);
 assert_true("Strong absorber outgoing field decays in +normal direction",
             fresnelAmplitudesKernel((1.0, 0.0), (0.2, 8.0), Cos(65.0)).q2.y < 0.0);
 FresnelAmplitudes fa_complex_branch = fresnelAmplitudesKernel((1.0, 0.0), (0.2, 8.0), Cos(65.0));
 assert_true("Strong absorber outgoing branch has positive normal flux",
             fa_complex_branch.transmitted_wavevector.k_normal.x > 0.0);
-complex fa_complex_branch_Yp = fa_complex_branch.transmitted_wavevector.k_normal *
-                               conj((0.2, -8.0)) / (0.2, -8.0);
+complex fa_complex_branch_Yp = fa_complex_branch.transmitted_wavevector.k_normal * conj((0.2, -8.0)) / (0.2, -8.0);
 assert_true("Strong absorber outgoing branch has positive p normal flux", fa_complex_branch_Yp.x > 0.0);
 assert_true("Strong absorber normal wavevector has mixed-sign components",
             fa_complex_branch.transmitted_wavevector.k_normal.x > 0.0 &&
-            fa_complex_branch.transmitted_wavevector.k_normal.y < 0.0);
+                fa_complex_branch.transmitted_wavevector.k_normal.y < 0.0);
 assert_false("Attenuating propagating wave is not classified as evanescent",
              fa_complex_branch.transmitted_wavevector.evanescent);
 FresnelAmplitudes fa_abs_transmit = fresnelAmplitudesKernel(1.0, (0.2, 8.0), 1.0);
@@ -3199,9 +3218,13 @@ real abs_transmit_Ts_ref = fa_abs_transmit.q2.x * abs2(fa_abs_transmit.ts);
 complex abs_transmit_Yp = fa_abs_transmit.q2 * conj(n_abs_transmit) / n_abs_transmit;
 real abs_transmit_Tp_ref = abs_transmit_Yp.x * abs2(fa_abs_transmit.tp);
 assert_near("Strongly absorbing transmitted s flux uses its Poynting admittance",
-            fa_abs_transmit.Ts, abs_transmit_Ts_ref, 1e-12);
+            fa_abs_transmit.Ts,
+            abs_transmit_Ts_ref,
+            1e-12);
 assert_near("Strongly absorbing transmitted p flux uses its Poynting admittance",
-            fa_abs_transmit.Tp, abs_transmit_Tp_ref, 1e-12);
+            fa_abs_transmit.Tp,
+            abs_transmit_Tp_ref,
+            1e-12);
 FresnelAmplitudes fa_weak_abs = fresnelAmplitudesKernel((1.5, -1e-8), (1.0, 0.0), Cos(23.0));
 FresnelAmplitudes fa_weak_lossless = fresnelAmplitudesKernel(1.5, (1.0, 0.0), Cos(23.0));
 assert_near("Weakly absorbing incident Rs approaches lossless Rs", fa_weak_abs.Rs, fa_weak_lossless.Rs, 1e-7);
@@ -3275,13 +3298,11 @@ assert_bool("String cast aluminum", cast_al.name == "aluminum", true);
 Medium cast_au_sym = "AU";
 assert_bool("String cast AU symbol", cast_au_sym.name == "gold", true);
 
-// 2. Lens family: plano-convex, plano-concave, meniscus
+// 2. Lens family: plano-convex, plano-concave
 Element l_pcx = Lens.planoConvex((0, 0), 0.0, 50.0, 5.0, 30.0, Materials.BK7);
 Element l_pcc = Lens.planoConcave((0, 0), 0.0, 50.0, 5.0, 30.0, Materials.BK7);
-Element l_men = Lens.meniscus((0, 0), 0.0, 60.0, 100.0, 5.0, 30.0, Materials.BK7);
 assert_bool("Plano-convex lens has interfaces", l_pcx.interfaceCount() > 0, true);
 assert_bool("Plano-concave lens has interfaces", l_pcc.interfaceCount() > 0, true);
-assert_bool("Meniscus lens has interfaces", l_men.interfaceCount() > 0, true);
 
 // 3. Parabolic mirror: exact geometric focus without spherical aberration
 Element pm = Mirror.parabolic((50, 0), 180.0, 50.0, 40.0);
@@ -3371,7 +3392,7 @@ assert_near("m_bk7 bulk absorption is zero", m_bk7.absorption(lambda = 633.0), 0
 // 4. Skin-depth attenuation inside metal via trace
 // Light entering gold at normal incidence: Rs ~ 0.9282, T ~ 0.07176
 // Inside gold, it decays with skin depth delta = 1/alpha = lambda / (4*pi*kappa) ~ 0.0163 um
-Element gold_block = refractiveElement(box((10, -10), (10.05, 10)), m_gold, Materials.VACUUM);
+Element gold_block = element(box((10, -10), (10.05, 10)), m_gold, Materials.VACUUM);
 Trace tr_gold = system(gold_block).trace(Ray((0, 0), (1, 0), lambda = 633.0), far = 20);
 // The ray inside gold penetrates 0.05 um (~3 skin depths) to the back interface
 Ray r_inside_gold = tr_gold.ray_tree[1];
@@ -3435,7 +3456,7 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
 
     Medium glass15 = medium("TestGlass15", 1.5);
     // Open line (0,-5)--(0,5) has normal (+1,0): left = VACUUM, right = glass15
-    OpticalSystem sys_if = system(refractiveElement((0, -5) -- (0, 5), Materials.VACUUM, glass15), Materials.VACUUM);
+    OpticalSystem sys_if = system(element((0, -5) -- (0, 5), Materials.VACUUM, glass15), Materials.VACUUM);
 
     Ray r_s = Ray((-1, 0), (1, 0), Materials.VACUUM, pol = Polarization.linear(0.0));
     Ray r_p = Ray((-1, 0), (1, 0), Materials.VACUUM, pol = Polarization.linear(90.0));
@@ -3449,7 +3470,7 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
     assert_near("Normal reflection pure-p phase = 0", ref_p.phase, 0.0, 1e-6);
 
     // Pure-p TIR phase differs from pure-s TIR phase (left = glass15, right = VACUUM)
-    OpticalSystem sys_tir = system(refractiveElement((0, -10) -- (0, 10), glass15, Materials.VACUUM), glass15);
+    OpticalSystem sys_tir = system(element((0, -10) -- (0, 10), glass15, Materials.VACUUM), glass15);
     Ray tir_s = sys_tir.trace(Ray.angle((-1, 0), 45.0, glass15, pol = Polarization.linear(0.0))).reflected(0);
     Ray tir_p = sys_tir.trace(Ray.angle((-1, 0), 45.0, glass15, pol = Polarization.linear(90.0))).reflected(0);
     assert_near("TIR s reflection alive", (tir_s != null) ? 1.0 : 0.0, 1.0, 1e-9);
@@ -3475,7 +3496,7 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
     config.physics.min_intensity = 1e-3;
 
     // 4a. 0-layer ThinFilmStack matches bare Interface at 35 deg (AIR -> BK7)
-    Element bare_if = refractiveElement((0, -10) -- (0, 10), Materials.AIR, Materials.BK7);
+    Element bare_if = element((0, -10) -- (0, 10), Materials.AIR, Materials.BK7);
     Element tf0_if =
         element((0, -10) -- (0, 10),
                                      properties(thinFilmStack(new ThinFilmLayer[]{}, Materials.AIR, Materials.BK7)),
@@ -3530,8 +3551,8 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
 {
     path big_2node = (-6, 0) .. controls(-3, 8) and
                      (3, 8) .. (6, 0) .. controls(3, -8) and (-3, -8) .. cycle;
-    Element outer_2node = refractiveElement(big_2node, medium("Outer14", 1.4), Materials.AIR, name = "Big2Node");
-    Element inner_box = refractiveElement(box((-1, -1), (1, 1)), medium("Inner17", 1.7), outer_2node.medium, name = "SmallBox");
+    Element outer_2node = element(big_2node, medium("Outer14", 1.4), Materials.AIR, name = "Big2Node");
+    Element inner_box = element(box((-1, -1), (1, 1)), medium("Inner17", 1.7), outer_2node.medium, name = "SmallBox");
     OpticalSystem nested_sys = system(outer_2node, inner_box);
     // Ray starting inside SmallBox must resolve Inner17 (1.7), not Outer14 (1.4)
     Trace t_nest = nested_sys.trace(Ray((0, 0), (1, 0), lambda = 633.0));
@@ -3779,11 +3800,14 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
 
     Surface direct_geometry = Surface.line((0, -5), (0, 5));
     Interface direct_interface = Interface(direct_geometry, props = properties(reflect()), name = "Direct interface");
-    Interface path_interface = Interface((1, -5) -- (1, 5), props = properties(reflect()), name = "Path interface");
-    Interface factory_interface = interface((2, -5) -- (2, 5), props = properties(reflect()), name = "Factory interface");
+    Interface path_interface =
+        Interface((1, -5) -- (1, 5), props = properties(reflect()), name = "Path interface");
+    Interface factory_interface =
+        interface((2, -5) -- (2, 5), props = properties(reflect()), name = "Factory interface");
     OpticalSystem direct_interface_system = system(direct_interface);
     assert_true("system(Interface) wraps the interface",
-                direct_interface_system.elements.length == 1 && direct_interface_system.elements[0].interfaceCount() == 1);
+                direct_interface_system.elements.length == 1 &&
+                    direct_interface_system.elements[0].interfaceCount() == 1);
     assert_true("OpticalSystem.add(Interface) traces the interface",
                 direct_interface_system.trace(Ray((-5, 0), (1, 0)), far = 10).segments().length == 2);
     assert_true("Element.interface supports negative indices",
@@ -3792,13 +3816,12 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
                 path_interface.surface.center == (1, 0) && abs(path_interface.surface.axis.x) == 1);
     assert_true("interface(path) constructs a physical interface",
                 factory_interface.surface.center == (2, 0) && factory_interface.props.length == 1);
-    Interface replaceable_interface = Interface(direct_geometry,
-                                                props = properties(refract(Materials.AIR, Materials.AIR), half_power));
+    Interface replaceable_interface =
+        Interface(direct_geometry, props = properties(refract(Materials.AIR, Materials.AIR), half_power));
     replaceable_interface.setInteraction(reflect());
     assert_true("setInteraction replaces boundary physics and keeps later-stage actions",
-                replaceable_interface.props.length == 2 &&
-                replaceable_interface.props[0].name == "Reflect" &&
-                replaceable_interface.props[1].name == "Half power coating");
+                replaceable_interface.props.length == 2 && replaceable_interface.props[0].name == "Reflect" &&
+                    replaceable_interface.props[1].name == "Half power coating");
 
     Medium side_glass = medium("InterfaceSideGlass", 1.5);
     Interface refracting_interface = Interface(Surface.planar((0, 0), (1, 0), 10),
@@ -3809,57 +3832,57 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
     Trace side_trace = system(Materials.AIR, refracting_interface).trace(Ray((-5, 0), (1, 0), side_glass), far = 10);
     assert_true("Interface side media select transmitted medium",
                 side_trace.interaction(0).transmitted.length == 1 &&
-                side_trace.interaction(0).transmitted[0].medium == Materials.AIR);
+                    side_trace.interaction(0).transmitted[0].medium == Materials.AIR);
 
-    Surface reversed_geometry = Surface(reverse(Surface.planar((0, 0), (1, 0), 10).p),
-                                        center = (0, 0), axis = (-1, 0));
+    Surface reversed_geometry = Surface(reverse(Surface.planar((0, 0), (1, 0), 10).p), center = (0, 0), axis = (-1, 0));
     Interface reversed_interface = Interface(reversed_geometry,
-                                            m_pos = side_glass,
-                                            m_neg = Materials.AIR,
-                                            props = properties(refract(side_glass, Materials.AIR)));
-    Trace reversed_trace = system(Materials.AIR, reversed_interface)
-                               .trace(Ray((-5, 0), (1, 0), side_glass), far = 10);
+                                             m_pos = side_glass,
+                                             m_neg = Materials.AIR,
+                                             props = properties(refract(side_glass, Materials.AIR)));
+    Trace reversed_trace = system(Materials.AIR, reversed_interface).trace(Ray((-5, 0), (1, 0), side_glass), far = 10);
     assert_true("Reversing interface path reverses side labels",
                 reversed_trace.interaction(0).transmitted[0].medium == Materials.AIR);
 
-    Surface rotated_geometry = Surface(Surface.planar((0, 0), (1, 0), 10).p,
-                                       center = (0, 0), axis = (1, 0), T = rotate(90));
+    Surface rotated_geometry =
+        Surface(Surface.planar((0, 0), (1, 0), 10).p, center = (0, 0), axis = (1, 0), T = rotate(90));
     Interface rotated_interface = Interface(rotated_geometry,
                                             m_pos = Materials.AIR,
                                             m_neg = side_glass,
                                             props = properties(refract(side_glass, Materials.AIR)));
-    Trace rotated_side_trace = system(Materials.AIR, rotated_interface)
-                                   .trace(Ray((0, -5), (0, 1), side_glass), far = 10);
+    Trace rotated_side_trace =
+        system(Materials.AIR, rotated_interface).trace(Ray((0, -5), (0, 1), side_glass), far = 10);
     assert_true("Transformed interface preserves its positive-side medium",
                 rotated_side_trace.interaction(0).transmitted[0].medium == Materials.AIR);
 
     Element composite_aperture = aperture((0, 0), 10, 2);
     assert_true("Composite elements expose child interfaces",
-                composite_aperture.interfaceCount() == 2 &&
-                composite_aperture.interface(1).name == "Aperture bottom");
+                composite_aperture.interfaceCount() == 2 && composite_aperture.interface(1).name == "Aperture bottom");
     assert_true("Named face lookup finds child interfaces",
                 composite_aperture.interfaceNamed("bottom").name == "Aperture bottom");
     composite_aperture.interfaceNamed("bottom").setInteraction(reflect());
-    assert_true("Named child interface access is mutable",
-                composite_aperture.interface(-1).props[0].name == "Reflect");
+    assert_true("Named child interface access is mutable", composite_aperture.interface(-1).props[0].name == "Reflect");
     Element named_cube = BeamSplitter.cube((0, 0), 0, 10);
     assert_true("Named face lookup finds cube coating",
                 named_cube.interfaceNamed("Coating").name == "Cube Beam Splitter Coating");
 
-    Element inset_test_element = refractiveElement((0, -5) -- (0, 5), side_glass, Materials.AIR);
+    Element inset_test_element = element((0, -5) -- (0, 5), side_glass, Materials.AIR);
     Inset[] inset_positive = interfaceInfoInset(inset_test_element, 20);
     Inset[] inset_negative = interfaceInfoInset(inset_test_element, -20);
     assert_near_pair("Negative inset offset moves to the opposite side",
-                     inset_positive[0].offset, -inset_negative[0].offset, 1e-12);
-    assert_near("Inset offset sets screen-space clearance", length(inset_negative[0].offset),
-                length(inset_positive[0].offset), 1e-12);
+                     inset_positive[0].offset,
+                     -inset_negative[0].offset,
+                     1e-12);
+    assert_near("Inset offset sets screen-space clearance",
+                length(inset_negative[0].offset),
+                length(inset_positive[0].offset),
+                1e-12);
     assert_true("All-interface inset factory includes nested element faces",
                 interfaceInfoInset(composite_aperture).length == composite_aperture.interfaceCount());
 
     Interface mutable_interface = Interface(Surface.planar((0, 0), (1, 0), 10),
-                                             m_pos = side_glass,
-                                             m_neg = side_glass,
-                                             props = properties(refract(side_glass, side_glass)));
+                                            m_pos = side_glass,
+                                            m_neg = side_glass,
+                                            props = properties(refract(side_glass, side_glass)));
     OpticalSystem mutable_interface_system = system(Materials.AIR, mutable_interface);
     Trace cached_side_trace = mutable_interface_system.trace(Ray((-5, 0), (1, 0), side_glass), far = 10);
     assert_true("Interface initially resolves its positive-side medium",
@@ -3882,14 +3905,14 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
     Element itl = Lens.idealThick((0, 0), 0, 20.0, -20.0, 4.0, 16.0, m15);
     assert_true("Lens.idealThick exposes its face interfaces",
                 itl.interfaceCount() == 2 && itl.front().name == "Ideal Thick Lens Front" &&
-                itl.back().name == "Ideal Thick Lens Back");
+                    itl.back().name == "Ideal Thick Lens Back");
     CardinalPoints cp_it = cardinalPoints(system(itl, Materials.AIR), paraxial_h = 1e-3);
     real n_a = Materials.AIR.n();
     real phi1 = (1.5 - n_a) / 20.0, phi2 = (n_a - 1.5) / (-20.0);
     real phi_tot = phi1 + phi2 - (4.0 / 1.5) * phi1 * phi2;
     assert_near("Lens.idealThick cardinalPoints f2 matches Lensmaker", cp_it.f2, n_a / phi_tot, 1e-5);
 
-    Trace t_mk = system(refractiveElement((0, -5) -- (0, 5), Materials.AIR, m15)).trace(Ray.angle((-2, 0), 20.0));
+    Trace t_mk = system(element((0, -5) -- (0, 5), Materials.AIR, m15)).trace(Ray.angle((-2, 0), 20.0));
     picture p_mk;
     real ang_mk = markAcute(p_mk, "", 1, 10, t_mk, 0, Ray.Incident);
     assert_near("markAcute(Trace, ...) returns 20 deg", ang_mk, 20.0, 1e-5);
@@ -3908,18 +3931,20 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
 
 // 16. Screen interference profile & PhaseFocus coherent focusing
 {
-    Ray[] slits = {
-        Ray((0, -5), (1, 0), lambda = 500.0, pol = Polarization.linear(0.0)),
-        Ray((0,  5), (1, 0), lambda = 500.0, pol = Polarization.linear(0.0))
-    };
+    Ray[] slits = {Ray((0, -5), (1, 0), lambda = 500.0, pol = Polarization.linear(0.0)),
+                   Ray((0, 5), (1, 0), lambda = 500.0, pol = Polarization.linear(0.0))};
     InterferenceProfile prof = screenInterference(slits, screen_center = (100, 0), periods = 3, samples = 200);
     assert_near("Young 2-slit central constructive peak = 4", prof.intensities[100], 4.0, 1e-4);
 
     Element pf_lens = Lens.phaseThin((0, 0), 0.0, 50.0, 30.0);
     Element screen = absorber((50, -20) -- (50, 20));
-    Trace tf = system(pf_lens, screen).trace(Beam.collimated((-10, 0), (1, 0), 16.0, 5, pol = Polarization.linear(0.0), coherence_id = 1));
+    Trace tf = system(pf_lens, screen)
+                   .trace(Beam.collimated((-10, 0), (1, 0), 16.0, 5, pol = Polarization.linear(0.0), coherence_id = 1));
     Ray[] at_focus = tf.arrivals(screen);
-    assert_near("PhaseFocus rays arrive at screen and interfere constructively at focus (I = 25)", interfere(at_focus), 25.0, 1e-3);
+    assert_near("PhaseFocus rays arrive at screen and interfere constructively at focus (I = 25)",
+                interfere(at_focus),
+                25.0,
+                1e-3);
 }
 
 // 17. Trace hit traversal and ray-option constructors
@@ -3948,13 +3973,21 @@ write("Regression Suite: Wave, Polarization, Thin-Film, Diffraction, Crystal, & 
     RayArrows no_arrows = RayArrows(visible = false);
     RayWavefront no_wavefronts = RayWavefront(visible = false);
     picture p_count2, p_spacing2;
-    draw(p_count2, Label(""), marker_ray, length = 10,
+    draw(p_count2,
+         Label(""),
+         marker_ray,
+         length = 10,
          arrows = no_arrows,
-         polarization = RayPolarization(visible = true, count = 2, before = 0, after = 0, show_s = false, show_p = true),
+         polarization =
+             RayPolarization(visible = true, count = 2, before = 0, after = 0, show_s = false, show_p = true),
          wavefronts = no_wavefronts);
-    draw(p_spacing2, Label(""), marker_ray, length = 10,
+    draw(p_spacing2,
+         Label(""),
+         marker_ray,
+         length = 10,
          arrows = no_arrows,
-         polarization = RayPolarization(visible = true, spacing = 2, before = 0, after = 0, show_s = false, show_p = true),
+         polarization =
+             RayPolarization(visible = true, spacing = 2, before = 0, after = 0, show_s = false, show_p = true),
          wavefronts = no_wavefronts);
     assert_near("Count-based marker sampler draws two markers", p_count2.nodes.length - 1, 2.0, 1e-9);
     assert_near("Spacing-based marker sampler includes both endpoints", p_spacing2.nodes.length - 1, 6.0, 1e-9);

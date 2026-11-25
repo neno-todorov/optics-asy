@@ -4916,12 +4916,12 @@ Interface interface(path boundary,
     return Interface(Surface.custom(ensureCCW(boundary)), m_pos, m_neg, props, stroke, fill, name);
 }
 
-Element refractiveElement(path boundary,
-                          Medium inside,
-                          Medium ambient = null,
-                          pen stroke = black,
-                          pen fill = nullpen,
-                          string name = "Interface") {
+Element element(path boundary,
+                Medium inside,
+                Medium ambient = null,
+                pen stroke = black,
+                pen fill = nullpen,
+                string name = "Interface") {
     Property[] props = {refract(inside, ambient)};
     Element e = element(boundary, props, stroke, fill, name, boundaryCenter(boundary), boundaryAxis(boundary), inside);
     e.front().m_pos = ambient;
@@ -4939,7 +4939,7 @@ struct Polarizer {
         // Index-free dichroic medium: no Fresnel loss, only diattenuation.
         Medium pol_med = medium("Polarizer").add(dichroic(0.0, extinction, axis));
         path plate = box((-thickness / 2, -diameter / 2), (thickness / 2, diameter / 2));
-        Element e = refractiveElement(shift(center) * rotate(angle) * plate, pol_med);
+        Element e = element(shift(center) * rotate(angle) * plate, pol_med);
         e.name = "Linear Polarizer";
         e.center = center;
         e.axis = dir(angle);
@@ -5315,27 +5315,13 @@ struct Lens {
         return thick(center, angle, -abs(R), 0.0, thickness, diameter, glass, ambient, stroke, fill, name);
     }
 
-    static Element meniscus(pair center,
-                            real angle,
-                            real R1,
-                            real R2,
-                            real thickness,
-                            real diameter,
-                            Medium glass,
-                            Medium ambient = null,
-                            pen stroke = config.rendering.pen_lens,
-                            pen fill = nullpen,
-                            string name = "Meniscus Lens") {
-        return thick(center, angle, R1, R2, thickness, diameter, glass, ambient, stroke, fill, name);
-    }
-
     static Element custom(path boundary,
                           Medium glass,
                           Medium ambient = null,
                           pen stroke = config.rendering.pen_lens,
                           pen fill = nullpen,
                           string name = "Custom Lens") {
-        return refractiveElement(boundary, glass, ambient, stroke, fill, name);
+        return element(boundary, glass, ambient, stroke, fill, name);
     }
 }
 
@@ -7485,17 +7471,17 @@ void drawInterfaces(picture pic = currentpicture, Element e) {
 // Shade a spatially varying medium inside a closed path. This is visual only:
 // the sampled index never participates in ray tracing or medium resolution.
 private
-void drawMediumRegion(frame f, path region, Medium med, int grid_n = 24) {
+void drawMediumRegion(frame f, transform t, path region, Medium med, int grid_n = 24) {
     if (med == null || med.fill == nullpen || length(region) == 0 || !cyclic(region)) return;
     if (med.fill_end == nullpen || grid_n < 2) {
-        fill(f, region, med.fill);
+        fill(f, t * region, med.fill);
         return;
     }
 
     pair lo = min(region), hi = max(region);
     real dx = hi.x - lo.x, dy = hi.y - lo.y;
     if (dx <= config.geometry.eps || dy <= config.geometry.eps) {
-        fill(f, region, med.fill);
+        fill(f, t * region, med.fill);
         return;
     }
 
@@ -7512,7 +7498,7 @@ void drawMediumRegion(frame f, path region, Medium med, int grid_n = 24) {
         }
     }
     if (nhi - nlo <= config.math.eps) {
-        fill(f, region, med.fill);
+        fill(f, t * region, med.fill);
         return;
     }
 
@@ -7524,7 +7510,7 @@ void drawMediumRegion(frame f, path region, Medium med, int grid_n = 24) {
             colors[iy][ix] = rgb(interp(c0, c1, u));
         }
     }
-    latticeshade(f, region, false, currentpen, colors);
+    latticeshade(f, t * region, false, currentpen, colors);
 }
 
 private
@@ -7584,7 +7570,7 @@ void drawMediumBackground(picture pic, OpticalSystem sys) {
                 }
             }
             if (region_medium.fill != nullpen) {
-                fill(f, t * box((edges[k], lo.y), (edges[k + 1], hi.y)), region_medium.fill);
+                drawMediumRegion(f, t, box((edges[k], lo.y), (edges[k + 1], hi.y)), region_medium);
             }
         }
     });
@@ -7714,8 +7700,15 @@ struct Renderer {
                 break;
             }
         }
-        if (e.fill != nullpen && cyclic(e.boundary) && (e.custom_draw != null || !has_surface_fill)) {
-            fill(pic, e.T * e.boundary, e.fill);
+        if (cyclic(e.boundary) && (e.custom_draw != null || !has_surface_fill)) {
+            if (e.medium != null && e.medium.fill != nullpen && e.medium.fill_end != nullpen) {
+                path reg = e.T * e.boundary;
+                Medium med = e.medium;
+                pic.add(
+                    new void(frame f, transform t, transform T, pair m, pair M) { drawMediumRegion(f, t, reg, med); });
+            } else if (e.fill != nullpen) {
+                fill(pic, e.T * e.boundary, e.fill);
+            }
         }
 
         bool show_element_info = this.show_info || e.show_info;
