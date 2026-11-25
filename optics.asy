@@ -5328,19 +5328,15 @@ struct Lens {
 // Grating Drawing Delegate (Tick marks)
 void drawGrating(picture pic = currentpicture, Element e) {
     if (e.interfaces.length == 0) return;
-    Surface grating_surface = e.front().surface;
-    grating_surface.T = e.T * grating_surface.T;
-    grating_surface.inv_T = inverse(grating_surface.T);
-    grating_surface.center = e.T * grating_surface.center;
-    grating_surface.axis = transformedDirection(e.T, e.front().surface.center, e.front().surface.axis);
-    path global_path = grating_surface.T * grating_surface.p;
+    Surface s = e.front().surface;
+    path global_path = (e.T * s.T) * s.p;
     real L_total = arclength(global_path);
     if (L_total <= config.rendering.min_drawable_length) return;
     int nlines = config.rendering.grating_tick_count;
     real tick_length = config.rendering.grating_tick_length;
     real alpha = config.rendering.grating_tick_angle;
     pair tangent = unitOr(dir(global_path, 0));
-    pair nv = -unitOr(grating_surface.axis);
+    pair nv = -unitOr(transformedDirection(e.T, s.center, s.axis));
     pair tick_dir = rotate(alpha) * nv;
     pair tick_vector = -tick_length * tick_dir;
     real proj = dot(tick_vector, tangent);
