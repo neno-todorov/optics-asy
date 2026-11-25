@@ -5600,37 +5600,20 @@ real[] bracketMissAngle(pair A, pair B, OpticalSystem sys, real a, real b, real 
     return new real[]{0.0, a, fa, b, fb, best_ang};
 }
 
-// Robust Brent's Method Ray Aimer
-real aimAngle(pair A,
-              pair B,
-              OpticalSystem sys,
-              real angle_min = -45.0,
-              real angle_max = 45.0,
-              real lambda = 0,
-              real tol = 1e-6,
-              int max_iter = 40) {
-    real a = min(angle_min, angle_max);
-    real b = max(angle_min, angle_max);
-    real fa = rayMissDistance(A, a, sys, B, lambda);
-    real fb = rayMissDistance(A, b, sys, B, lambda);
-    if (isnan(fa) || isnan(fb) || fa * fb > 0) {
-        real[] br = bracketMissAngle(A, B, sys, a, b, fa, fb, lambda);
-        if (br[0] < 0.5) return br[5];
-        a = br[1];
-        fa = br[2];
-        b = br[3];
-        fb = br[4];
-    }
-
-    if (isnan(fa) || isnan(fb)) return 0.5 * (a + b);
-    // Safe Brent's Algorithm
+private
+real brentSolveMissAngle(pair A,
+                         pair B,
+                         OpticalSystem sys,
+                         real a,
+                         real b,
+                         real fa,
+                         real fb,
+                         real lambda,
+                         real tol,
+                         int max_iter) {
     if (abs(fa) < abs(fb)) {
-        real temp = a;
-        a = b;
-        b = temp;
-        real ftemp = fa;
-        fa = fb;
-        fb = ftemp;
+        real temp = a; a = b; b = temp;
+        real ftemp = fa; fa = fb; fb = ftemp;
     }
 
     real c = a, fc = fa;
@@ -5686,15 +5669,37 @@ real aimAngle(pair A,
         }
 
         if (abs(fa) < abs(fb)) {
-            real temp = a;
-            a = b;
-            b = temp;
-            real ftemp = fa;
-            fa = fb;
-            fb = ftemp;
+            real temp = a; a = b; b = temp;
+            real ftemp = fa; fa = fb; fb = ftemp;
         }
     }
     return b;
+}
+
+// Robust Brent's Method Ray Aimer
+real aimAngle(pair A,
+              pair B,
+              OpticalSystem sys,
+              real angle_min = -45.0,
+              real angle_max = 45.0,
+              real lambda = 0,
+              real tol = 1e-6,
+              int max_iter = 40) {
+    real a = min(angle_min, angle_max);
+    real b = max(angle_min, angle_max);
+    real fa = rayMissDistance(A, a, sys, B, lambda);
+    real fb = rayMissDistance(A, b, sys, B, lambda);
+    if (isnan(fa) || isnan(fb) || fa * fb > 0) {
+        real[] br = bracketMissAngle(A, B, sys, a, b, fa, fb, lambda);
+        if (br[0] < 0.5) return br[5];
+        a = br[1];
+        fa = br[2];
+        b = br[3];
+        fb = br[4];
+    }
+
+    if (isnan(fa) || isnan(fb)) return 0.5 * (a + b);
+    return brentSolveMissAngle(A, B, sys, a, b, fa, fb, lambda, tol, max_iter);
 }
 
 // Global standalone helper (Defined after Ray and OpticalSystem)
