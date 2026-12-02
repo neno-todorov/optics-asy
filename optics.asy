@@ -777,8 +777,6 @@ struct Medium {
     // Passive media convention: Im(getN) <= 0.
     // If kappa was not explicitly given, derives kappa from alpha:
     //   kappa = alpha * lambda_um / (4 * pi)
-    // Unified complex refractive index resolver: returns n - i*kappa.
-    // Passive media convention: Im(getN) <= 0.
     complex getN(pair p = (0, 0), pair d = (1, 0), real lambda = config.physics.lambda, Polarization pol = null) {
         real n_real = this.n(p, d, lambda, pol);
         real kappa = 0.0;
@@ -5612,8 +5610,12 @@ real brentSolveMissAngle(pair A,
                          real tol,
                          int max_iter) {
     if (abs(fa) < abs(fb)) {
-        real temp = a; a = b; b = temp;
-        real ftemp = fa; fa = fb; fb = ftemp;
+        real temp = a;
+        a = b;
+        b = temp;
+        real ftemp = fa;
+        fa = fb;
+        fb = ftemp;
     }
 
     real c = a, fc = fa;
@@ -5669,8 +5671,12 @@ real brentSolveMissAngle(pair A,
         }
 
         if (abs(fa) < abs(fb)) {
-            real temp = a; a = b; b = temp;
-            real ftemp = fa; fa = fb; fb = ftemp;
+            real temp = a;
+            a = b;
+            b = temp;
+            real ftemp = fa;
+            fa = fb;
+            fb = ftemp;
         }
     }
     return b;
@@ -8777,7 +8783,13 @@ screenInterference(Ray[] sources,
     pair u_screen = unitOr(screen_axis, (0, 1));
     pair n_screen = perp(u_screen);
 
-    real ref_lambda_nm = (sources.length > 0 && sources[0] != null) ? sources[0].lambda : config.physics.lambda;
+    real ref_lambda_nm = config.physics.lambda;
+    for (Ray src : sources) {
+        if (src != null) {
+            ref_lambda_nm = src.lambda;
+            break;
+        }
+    }
     bool has_visual_lambda = !isnan(vis_lambda) && vis_lambda > 0;
     real lambda_geom_units = resolveEffectiveLambda(vis_lambda, ref_lambda_nm);
     real lambda_eff_nm =
@@ -8918,7 +8930,7 @@ Inset interferenceInset(Ray[] sources,
     guide curve;
     for (int i = 0; i <= samples; ++i) {
         real t = -1.0 + 2.0 * i / samples;
-        real norm_i = clamp(intensities[i] / max_i, 0.0, 1.0);
+        real norm_i = (max_i > config.math.eps) ? clamp(intensities[i] / max_i, 0.0, 1.0) : 0.0;
         pair pt = (t * plot_half_w, y_base + norm_i * plot_h);
         if (i == 0)
             curve = pt;
