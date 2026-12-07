@@ -79,6 +79,28 @@ usepackage("amsmath");
 usepackage("siunitx");
 usepackage("icomma");
 
+// Soft Color Palette
+pen base_red = rgb(0.96, 0.50, 0.50);    // Soft red
+pen base_blue = rgb(0.40, 0.65, 0.90);   // Soft blue
+pen base_green = rgb(0.45, 0.80, 0.45);  // Soft green
+pen base_yellow = rgb(0.98, 0.85, 0.35); // Soft yellow
+pen base_brown = rgb(0.75, 0.55, 0.40);  // Soft brown
+pen dark_red = rgb(0.62, 0.32, 0.32);    // Dark red
+pen dark_blue = rgb(0.26, 0.42, 0.58);   // Dark blue
+pen dark_green = rgb(0.29, 0.52, 0.29);  // Dark green
+pen dark_yellow = rgb(0.64, 0.55, 0.23); // Dark yellow
+pen dark_brown = rgb(0.49, 0.36, 0.26);  // Dark brown
+pen Red(real x = 1.0) { return interp(white, base_red, x); }
+pen Blue(real x = 1.0) { return interp(white, base_blue, x); }
+pen Green(real x = 1.0) { return interp(white, base_green, x); }
+pen Yellow(real x = 1.0) { return interp(white, base_yellow, x); }
+pen Brown(real x = 1.0) { return interp(white, base_brown, x); }
+pen DarkRed(real x = 1.0) { return interp(white, dark_red, x); }
+pen DarkBlue(real x = 1.0) { return interp(white, dark_blue, x); }
+pen DarkGreen(real x = 1.0) { return interp(white, dark_green, x); }
+pen DarkYellow(real x = 1.0) { return interp(white, dark_yellow, x); }
+pen DarkBrown(real x = 1.0) { return interp(white, dark_brown, x); }
+
 struct GRINSolverType {
     static int RK4 = 0;  // Classic Fixed-Step
     static int RK45 = 1; // Adaptive Cash-Karp
@@ -154,6 +176,8 @@ struct RenderingConfig {
     real wavefront_max_dist = 120.0;
     int wavefront_max_orders = 3;
     int wavefront_max_markers = 2000;
+    real mirror_back_offset = 1.25pt;
+    pen pen_mirror_back = gray(0.2) + 1pt + squarecap;
 }
 
 struct Config {
@@ -206,28 +230,6 @@ arrowhead effectivePolArrowHead() {
 // `pair` for geometric quantities.  Both are the same Asymptote `pair` type.
 typedef pair complex;
 complex operator cast(real n) { return (n, 0.0); }
-
-// Soft Color Palette
-pen base_red = rgb(0.96, 0.50, 0.50);    // Soft red
-pen base_blue = rgb(0.40, 0.65, 0.90);   // Soft blue
-pen base_green = rgb(0.45, 0.80, 0.45);  // Soft green
-pen base_yellow = rgb(0.98, 0.85, 0.35); // Soft yellow
-pen base_brown = rgb(0.75, 0.55, 0.40);  // Soft brown
-pen dark_red = rgb(0.62, 0.32, 0.32);    // Dark red
-pen dark_blue = rgb(0.26, 0.42, 0.58);   // Dark blue
-pen dark_green = rgb(0.29, 0.52, 0.29);  // Dark green
-pen dark_yellow = rgb(0.64, 0.55, 0.23); // Dark yellow
-pen dark_brown = rgb(0.49, 0.36, 0.26);  // Dark brown
-pen Red(real x = 1.0) { return interp(white, base_red, x); }
-pen Blue(real x = 1.0) { return interp(white, base_blue, x); }
-pen Green(real x = 1.0) { return interp(white, base_green, x); }
-pen Yellow(real x = 1.0) { return interp(white, base_yellow, x); }
-pen Brown(real x = 1.0) { return interp(white, base_brown, x); }
-pen DarkRed(real x = 1.0) { return interp(white, dark_red, x); }
-pen DarkBlue(real x = 1.0) { return interp(white, dark_blue, x); }
-pen DarkGreen(real x = 1.0) { return interp(white, dark_green, x); }
-pen DarkYellow(real x = 1.0) { return interp(white, dark_yellow, x); }
-pen DarkBrown(real x = 1.0) { return interp(white, dark_brown, x); }
 
 // Wavelengths are expressed in nm at the public API; geometric lengths use um.
 // Unit-conversion ratios: multiply to convert between nm and um.
@@ -4787,6 +4789,12 @@ path linearBoundary(pair center, pair axis, real diameter) {
     return center - diameter / 2 * q -- center + diameter / 2 * q;
 }
 
+path linearBoundary(pair center, pair axis, real y_min, real y_max) {
+    pair A = unitOr(axis);
+    pair q = (-A.y, A.x);
+    return center + y_min * q -- center + y_max * q;
+}
+
 private
 Element linearElement(pair center,
                       real angle,
@@ -4797,6 +4805,19 @@ Element linearElement(pair center,
                       Medium medium = null) {
     pair A = dir(angle);
     return element(linearBoundary(center, A, diameter), properties(prop), stroke, nullpen, name, center, A, medium);
+}
+
+private
+Element linearElement(pair center,
+                      real angle,
+                      real y_min,
+                      real y_max,
+                      Property prop,
+                      pen stroke = black,
+                      string name = "",
+                      Medium medium = null) {
+    pair A = dir(angle);
+    return element(linearBoundary(center, A, y_min, y_max), properties(prop), stroke, nullpen, name, center, A, medium);
 }
 
 // Beam Splitter Factory Namespace
@@ -4973,6 +4994,77 @@ sphericalMirrorArc(pair vertex, pair N, real f, real diameter) {
     return sphericalArc(vertex, N, 2.0 * f, diameter);
 }
 
+private
+path sphericalMirrorArc(pair vertex, pair N, real f, real y_min, real y_max) {
+    return sphericalArc(vertex, N, 2.0 * f, y_min, y_max);
+}
+
+private
+path offsetPathInFrame(path pf, real d_pt, pair back_dir_f, int samples_per_seg = 16) {
+    int n_segs = length(pf);
+    if (n_segs == 0 || abs(d_pt) <= 1e-6) return pf;
+
+    real u_mid = arctime(pf, 0.5 * arclength(pf));
+    pair t_mid = unitOr(dir(pf, u_mid));
+    pair n_mid = (t_mid.y, -t_mid.x);
+    real sgn_n = (dot(n_mid, back_dir_f) >= 0) ? 1.0 : -1.0;
+
+    guide g;
+    for (int i = 0; i < n_segs; ++i) {
+        if (straight(pf, i)) {
+            pair a = point(pf, i);
+            pair b = point(pf, i + 1);
+            pair tg = unitOr(b - a);
+            pair nm = sgn_n * (tg.y, -tg.x);
+            if (i == 0)
+                g = a + d_pt * nm;
+            else
+                g = g -- (a + d_pt * nm);
+            g = g -- (b + d_pt * nm);
+        } else {
+            for (int k = 0; k <= samples_per_seg; ++k) {
+                if (i > 0 && k == 0) continue;
+                real u = i + k / (real)samples_per_seg;
+                pair pt = point(pf, u);
+                pair tg = unitOr(dir(pf, u));
+                pair nm = sgn_n * (tg.y, -tg.x);
+                pair opt = pt + d_pt * nm;
+                if (i == 0 && k == 0)
+                    g = opt;
+                else
+                    g = g .. opt;
+            }
+        }
+    }
+    if (cyclic(pf)) g = g .. cycle;
+    return g;
+}
+
+void drawMirror(picture pic = currentpicture, Element e) {
+    if (e == null || e.interfaces.length == 0) return;
+
+    Interface inf = e.interfaces[0];
+    path world_p = e.T * inf.surface.T * inf.surface.p;
+    if (arclength(world_p) <= config.rendering.min_drawable_length) return;
+
+    pen front_pen = (inf.stroke != nullpen) ? inf.stroke : e.stroke;
+    pair back_world = -unitOr(e.axis);
+    real d_pt = config.rendering.mirror_back_offset;
+    pen back_pen = config.rendering.pen_mirror_back;
+
+    // 1. Втората крива (отложена, в точни pt зад огледалото, рисува се първа)
+    if (abs(d_pt) > 1e-6 && back_pen != nullpen) {
+        pic.add(new void(frame f, transform t) {
+            path pf = t * world_p;
+            pair back_f = t * (e.center + back_world) - t * e.center;
+            draw(f, offsetPathInFrame(pf, d_pt, back_f), back_pen);
+        });
+    }
+
+    // 2. Предната отразяваща повърхност (дава реалните world граници на pic)
+    draw(pic, world_p, front_pen);
+}
+
 // Master Mirror Factories
 struct Mirror {
     static Element flat(pair center,
@@ -4980,7 +5072,20 @@ struct Mirror {
                         real diameter,
                         pen stroke = config.rendering.pen_mirror,
                         string name = "Flat Mirror") {
-        return linearElement(center, angle, diameter, reflect(), stroke, name);
+        Element e = linearElement(center, angle, diameter, reflect(), stroke, name);
+        e.custom_draw = drawMirror;
+        return e;
+    }
+
+    static Element flat(pair center,
+                        real angle,
+                        real y_min,
+                        real y_max,
+                        pen stroke = config.rendering.pen_mirror,
+                        string name = "Flat Mirror") {
+        Element e = linearElement(center, angle, y_min, y_max, reflect(), stroke, name);
+        e.custom_draw = drawMirror;
+        return e;
     }
 
     // TRUE Physical Spherical Mirror (Has real spherical aberration!)
@@ -4993,7 +5098,9 @@ struct Mirror {
         pair N = dir(angle);
         path boundary = sphericalMirrorArc(vertex, N, f, diameter);
         Property[] props = {reflect()};
-        return element(boundary, props, stroke, nullpen, name, vertex, N);
+        Element e = element(boundary, props, stroke, nullpen, name, vertex, N);
+        e.custom_draw = drawMirror;
+        return e;
     }
 
     // IDEAL Paraxial Spherical Mirror (Zero spherical aberration)
@@ -5006,7 +5113,24 @@ struct Mirror {
         pair N = dir(angle);
         path boundary = sphericalMirrorArc(vertex, N, f, diameter);
         Property[] props = {idealReflect(f)};
-        return element(boundary, props, stroke, nullpen, name, vertex, N);
+        Element e = element(boundary, props, stroke, nullpen, name, vertex, N);
+        e.custom_draw = drawMirror;
+        return e;
+    }
+
+    static Element idealSpherical(pair vertex,
+                                  real angle,
+                                  real f,
+                                  real y_min,
+                                  real y_max,
+                                  pen stroke = config.rendering.pen_mirror,
+                                  string name = "Ideal Spherical Mirror") {
+        pair N = dir(angle);
+        path boundary = sphericalMirrorArc(vertex, N, f, y_min, y_max);
+        Property[] props = {idealReflect(f)};
+        Element e = element(boundary, props, stroke, nullpen, name, vertex, N);
+        e.custom_draw = drawMirror;
+        return e;
     }
 
     // Parabolic Mirror (Zero spherical aberration for on-axis collimated rays)
@@ -5018,12 +5142,16 @@ struct Mirror {
                              string name = "Parabolic Mirror") {
         path boundary = Surface.parabolic(vertex, dir(angle), f, diameter).p;
         Property[] props = {reflect()};
-        return element(boundary, props, stroke, nullpen, name, vertex, dir(angle));
+        Element e = element(boundary, props, stroke, nullpen, name, vertex, dir(angle));
+        e.custom_draw = drawMirror;
+        return e;
     }
 
     static Element custom(path boundary, pen stroke = config.rendering.pen_mirror, string name = "Custom Mirror") {
         Property[] props = {reflect()};
-        return element(boundary, props, stroke, nullpen, name, boundaryCenter(boundary), boundaryAxis(boundary));
+        Element e = element(boundary, props, stroke, nullpen, name, boundaryCenter(boundary), boundaryAxis(boundary));
+        e.custom_draw = drawMirror;
+        return e;
     }
 
 }
@@ -9085,7 +9213,8 @@ void distance(picture pic = currentpicture,
               bool rightExtension = true,
               // 2. Line Styling
               pen linepen = grey + dashed,
-              arrowbar arrow = Arrows(HookHead, 5pt),
+              real size = 5 pt,
+              arrowbar arrow = Arrows(HookHead, size),
               arrowbar bar = Bars,
               margin margin = PenMargins) {
     real D = abs(B - A);
@@ -9121,7 +9250,6 @@ void distance(picture pic = currentpicture,
             pair p_b = rotated ? (dist, 0) : B_dim;
 
             picture tmp;
-
             draw(tmp, lab, p_a -- p_b, linepen + solid, arrow = arrow, bar = bar, margin = margin);
 
             // Transform
@@ -9141,7 +9269,8 @@ void distance(picture pic = currentpicture,
               bool leftExtension = true,
               bool rightExtension = true,
               pen linepen = grey + dashed,
-              arrowbar arrow = Arrows(HookHead, 5pt),
+              real size = 5pt,
+              arrowbar arrow = Arrows(HookHead, size),
               arrowbar bar = Bars,
               margin margin = PenMargins) {
     pair A = point(g, 0);
@@ -9157,6 +9286,7 @@ void distance(picture pic = currentpicture,
              leftExtension = leftExtension,
              rightExtension = rightExtension,
              linepen = linepen,
+             size = size,
              arrow = arrow,
              bar = bar,
              margin = margin);
