@@ -6177,7 +6177,7 @@ struct RayArrows {
                        bool3 last = default,
                        arrowhead head = config.rendering.arrow_head,
                        real size = config.rendering.arrow_size,
-                       real relative = nan, ... SegmentRule[] rules) {
+                       real relative = nan ... SegmentRule[] rules) {
         this.head = head;
         this.size = size;
         this.relative = relative;
@@ -6268,24 +6268,25 @@ struct RayPolarization {
     real size = config.rendering.arrow_pol_size;
     // Segment rules
     SegmentRule[] rules;
-    void operator init(bool visible = config.rendering.draw_polarization,
-                       int count = -1,
-                       real spacing = 0.5,
-                       real before = 0.2,
-                       real after = 0.2,
-                       bool3 first = default,
-                       bool3 middle = default,
-                       bool3 last = default,
-                       real scale = 0.5,
-                       bool show_s = true,
-                       bool show_p = true,
-                       pen p = nullpen,
-                       arrowhead head = config.rendering.arrow_pol_head,
-                       real size = config.rendering.arrow_pol_size,
-                       int[] segments = new int[]{-1},
-                       real min_amplitude = 0,
-                       real min_segment_length = config.rendering.min_polarization_segment_length,
-                       real min_separation = config.rendering.min_polarization_marker_separation, ... SegmentRule[] rules) {
+    void operator init(
+        bool visible = config.rendering.draw_polarization,
+        int count = -1,
+        real spacing = 0.5,
+        real before = 0.2,
+        real after = 0.2,
+        bool3 first = default,
+        bool3 middle = default,
+        bool3 last = default,
+        real scale = 0.5,
+        bool show_s = true,
+        bool show_p = true,
+        pen p = nullpen,
+        arrowhead head = config.rendering.arrow_pol_head,
+        real size = config.rendering.arrow_pol_size,
+        int[] segments = new int[]{-1},
+        real min_amplitude = 0,
+        real min_segment_length = config.rendering.min_polarization_segment_length,
+        real min_separation = config.rendering.min_polarization_marker_separation ... SegmentRule[] rules) {
         this.count = count;
         this.spacing = spacing;
         this.before = before;
@@ -6432,7 +6433,7 @@ struct RayWavefront {
                        bool3 middle = default,
                        bool3 last = default,
                        bool phase_locked = false,
-                       bool show_lines = true, ... SegmentRule[] rules) {
+                       bool show_lines = true ... SegmentRule[] rules) {
         this.spacing = spacing;
         this.width = width;
         this.count = count;
@@ -6669,7 +6670,7 @@ Inset makeInterfaceInfoInset(Element e,
     info.box_margin = 2pt;
     object[] medium_rows = {object(Label("\tiny " + debugMediumText(inf.m_pos, target, "+"), black)),
                             object(Label("\tiny " + debugMediumText(inf.m_neg, target, "-"), black))};
-    frame medium_info = pack(align = S, ... medium_rows);
+    frame medium_info = pack(align = S ... medium_rows);
     add(info.pic, medium_info);
     drawInsetHeader(info.pic, max(medium_info).y + info.title_content_gap, interface_name, info.tag, info.border);
 
@@ -6766,7 +6767,7 @@ SegmentRule segment(bool3 visible = default,
                     bool3 keyword show_p = default,
                     pen keyword p = nullpen,
                     int keyword count = -1,
-                    arrowhead keyword head = null, ... int[] indices) {
+                    arrowhead keyword head = null ... int[] indices) {
     SegmentRule out = new SegmentRule;
     out.indices = copy(indices);
     // Common
@@ -8714,7 +8715,7 @@ Inset polarizationInset(Polarization pol,
         lines.push(object(Label("\tiny (Unpolarized)")));
     }
 
-    frame f_readout = pack(align = S, ... lines);
+    frame f_readout = pack(align = S ... lines);
     add(ins.pic, f_readout, (0, -r - 2.0), S);
     return ins;
 }
