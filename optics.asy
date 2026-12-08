@@ -4398,6 +4398,13 @@ Property idealRefract(pair V, pair axis, real R, Medium m1, Medium m2) {
             real hx = dot(rel, A);
             real hy = dot(rel, Q);
 
+            // Лъч точно през върха V (hy == 0): пречупване по параксиалния закон n2*tan(t') = n1*tan(t)
+            if (abs(hy) <= config.math.eps) {
+                real ratio = (n2 > config.math.eps) ? (n1 / n2) : 1.0;
+                pair v_out = unitOr(dx * A + ratio * dy * Q, r.d);
+                return new Ray[]{spawnRay(r, h, v_out, r.intensity(), m_out, 0)};
+            }
+
             real x_out_loc = 0.0;
             bool parallel_out = false;
 
