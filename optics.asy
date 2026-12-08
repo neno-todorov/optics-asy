@@ -1,7 +1,6 @@
 // optics.asy
 //
-// A 2D optical ray tracing engine for Asymptote (requires Asymptote >= 3.11
-// for the Trace subscript operator; older versions use Trace.get(i)).
+// A 2D optical ray tracing engine for Asymptote (tested with Asymptote >= 3.04).
 //
 // Naming convention for new and renamed API:
 //   * PascalCase for types and namespaces; lowerCamelCase for functions and
@@ -270,7 +269,10 @@ complex csqrt_outgoing(complex z) {
 string lowerCase(string s) {
     string result = "";
     for (int i = 0; i < length(s); ++i) {
-        int c = ascii(s[i]);
+        // will not work with old versions
+        // int c = ascii(s[i]);
+        string ch = substr(s, i, 1);
+        int c = ascii(ch);
         if (c >= ascii("A") && c <= ascii("Z")) c += ascii("a") - ascii("A");
         result += format("%c", c);
     }
@@ -280,7 +282,10 @@ string lowerCase(string s) {
 string upperCase(string s) {
     string result = "";
     for (int i = 0; i < length(s); ++i) {
-        int c = ascii(s[i]);
+        // will not work with old versions
+        // int c = ascii(s[i]);
+        string ch = substr(s, i, 1);
+        int c = ascii(ch);
         if (c >= ascii("a") && c <= ascii("z")) c -= ascii("a") - ascii("A");
         result += format("%c", c);
     }
@@ -3509,7 +3514,8 @@ struct Trace {
     }
 
     // Native Subscript Operator: t[i] returns Trace view for i-th ray in a beam!
-    Trace operator[](int i) { return subtrace(i); }
+    // will not work with old versions
+    // Trace operator[](int i) { return subtrace(i); }
     Trace get(int i) { return subtrace(i); }
 
     Trace[] subtraces() {
