@@ -177,6 +177,7 @@ struct RenderingConfig {
     int wavefront_max_markers = 2000;
     real mirror_back_offset = 1.25pt;
     pen pen_mirror_back = gray(0.2) + 1pt + squarecap;
+    real min_arrow_segment_length = 0.0; // 0.0 = на всички видими сегменти; напр. 0.40 за скриване на къси сегменти
 }
 
 struct Config {
@@ -4726,6 +4727,35 @@ struct Beam {
                             int coherence_id = 0) {
         return sweepAngular(target, d, angle, distance, count, medium, lambda, pol, phase, coherence_id);
     }
+
+    static Ray[] alongPath(path p,
+                           int count,
+                           bool outward = true,
+                           real offset = 1e-3,
+                           Medium medium = null,
+                           real lambda = config.physics.lambda,
+                           Polarization pol = Polarization.unpolarized(),
+                           real phase = 0,
+                           int coherence_id = 0) {
+        Ray[] rays;
+        if (count <= 0 || length(p) == 0) return rays;
+
+        bool is_closed = cyclic(p);
+        path pc = is_closed ? ensureCCW(p) : p;
+        real L = arclength(pc);
+        if (L <= config.geometry.eps) return rays;
+
+        for (int i = 0; i < count; ++i) {
+            real s = is_closed ? (i * L / count) : ((count == 1) ? 0.5 * L : (i * L / (count - 1)));
+            real u = arctime(pc, s);
+            pair pt = point(pc, u);
+            pair tg = unitOr(dir(pc, u));
+            pair n_out = (tg.y, -tg.x); // външна нормала за CCW затворен контур
+            pair ray_d = outward ? n_out : -n_out;
+            rays.push(Ray(pt + offset * ray_d, ray_d, medium, lambda, pol, phase, coherence_id));
+        }
+        return rays;
+    }
 }
 
 // Master Lens Factories
@@ -6154,6 +6184,7 @@ struct ResolvedArrow {
     arrowhead head = config.rendering.arrow_head;
     real size = config.rendering.arrow_size;
     real relative = nan;
+    real min_segment_length = config.rendering.min_arrow_segment_length;
 }
 
 struct RayArrows {
@@ -6169,6 +6200,7 @@ struct RayArrows {
     real size = config.rendering.arrow_size;
     // Global arrow position
     real relative = nan;
+    real min_segment_length = config.rendering.min_arrow_segment_length;
     // Segment rules
     SegmentRule[] rules;
     void operator init(bool visible = true,
@@ -6197,6 +6229,7 @@ struct RayArrows {
         out.head = this.head;
         out.size = this.size;
         out.relative = this.relative;
+        out.min_segment_length = this.min_segment_length;
         for (SegmentRule r : this.rules) out.rules.push(r.clone());
         return out;
     }
@@ -6215,6 +6248,7 @@ struct RayArrows {
         //   last segment -> end
         //   other        -> middle
         out.relative = isnan(this.relative) ? (is_last ? 1.0 : 0.5) : this.relative;
+        out.min_segment_length = this.min_segment_length;
         // Apply matching segment rules.
         // Positional settings are applied first.
         // Explicit segment visibility is applied last.
@@ -7516,12 +7550,15 @@ void drawStyledSegment(picture pic = currentpicture,
     real alpha = (r.medium != null) ? r.medium.absorption(r.p, r.d, r.lambda, r.pol) : 0.0;
     real start_i = r.intensity();
     if (L_traj <= config.rendering.min_drawable_length) return;
+    real min_len =
+        !isnan(arrow.min_segment_length) ? arrow.min_segment_length : config.rendering.min_arrow_segment_length;
+    bool draw_arr = arrow.visible && L_traj >= max(config.rendering.min_drawable_length, min_len);
 
     drawWavefront(pic, r, traj, segment_idx, total_segments, p, wavefronts);
     bool do_fade = (fade_steps > 1 && alpha > 0 && start_i > config.math.eps);
     if (!do_fade) {
         pen pen_line = scaledOpacityPen(p, start_i, apply_opacity);
-        arrowbar ab = arrow.visible ? (arrowbar)arrow : None;
+        arrowbar ab = draw_arr ? (arrowbar)arrow : None;
         draw(pic, L, traj, pen_line, ab);
     } else {
         real step_l = L_traj / fade_steps;
@@ -7530,7 +7567,7 @@ void drawStyledSegment(picture pic = currentpicture,
             real local_i = start_i * exp(-alpha * geometryToUm((i + 0.5) * step_l));
             draw(pic, (i == 0 ? L : Label("")), sub, scaledOpacityPen(p, local_i, apply_opacity) + squarecap, None);
         }
-        if (arrow.visible) {
+        if (draw_arr) {
             arrowhead h = (arrow.head != null) ? arrow.head : config.rendering.arrow_head;
             real sz = isnan(arrow.size) ? config.rendering.arrow_size : arrow.size;
             real pos = isnan(arrow.relative) ? (segment_idx == total_segments - 1 ? 1.0 : 0.5) : arrow.relative;
